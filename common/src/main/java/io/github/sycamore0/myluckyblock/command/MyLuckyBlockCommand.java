@@ -86,7 +86,7 @@ public class MyLuckyBlockCommand {
         if (!ConfigManager.get().enableDebugCommand) {
             throw ERR_DEBUG_DISABLED.create();
         }
-        ServerLevel level = source.getLevel();
+        ServerLevel serverLevel = source.getLevel();
 
         LuckyEventDataManager manager = LuckyBlockTrigger.manager;
         if (manager == null) {
@@ -106,14 +106,14 @@ public class MyLuckyBlockCommand {
         @Nullable Player player = source.getPlayer();
         BlockPos pos = BlockPos.containing(source.getPosition());
 
-        LuckyEventDispatcher.executeLuckyFunction(level, player, pos, event);
+        LuckyEventDispatcher.executeLuckyFunction(serverLevel, player, pos, event);
 
         Component triggered = Component.translatable("commands.myluckyblock.triggered", fullEventPackId, eventId);
         source.sendSuccess(() -> triggered, true);
         if (player != null) {
-            Constants.LOG.info("[DEBUG]Triggered event {}:{} at {} in {} by {}", fullEventPackId, eventId, pos, level.dimension().location(), player.getName());
+            Constants.LOG.info("[DEBUG]Triggered event {}:{} at {} in {} by {}", fullEventPackId, eventId, pos, serverLevel.dimension().location(), player.getName());
         } else {
-            Constants.LOG.info("[DEBUG]Triggered event {}:{} at {} in {}", fullEventPackId, eventId, pos, level.dimension().location());
+            Constants.LOG.info("[DEBUG]Triggered event {}:{} at {} in {}", fullEventPackId, eventId, pos, serverLevel.dimension().location());
         }
         return 1;
     }
@@ -191,9 +191,9 @@ public class MyLuckyBlockCommand {
         return lines;
     }
 
-    private static boolean isBlockRegistered(String id) {
-        ResourceLocation location = ResourceLocation.tryParse(id);
-        return location != null && BuiltInRegistries.BLOCK.containsKey(location);
+    private static boolean isBlockRegistered(String blockId) {
+        ResourceLocation id = ResourceLocation.tryParse(blockId);
+        return id != null && BuiltInRegistries.BLOCK.containsKey(id);
     }
 
     private static List<Component> buildPackLines(LuckyEventDataManager.LoadedPack pack) {

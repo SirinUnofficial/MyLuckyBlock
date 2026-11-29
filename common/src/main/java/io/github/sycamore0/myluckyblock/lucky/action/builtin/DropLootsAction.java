@@ -22,7 +22,7 @@ public final class DropLootsAction implements LuckyAction {
     @Override
     public void execute(ActionContext context, JsonObject step) {
         for (DropLootsSpec loot : LuckyActions.spec(step, DropLootsSpec.class)) {
-            dropLoots(context.level(), context.resolve(loot.getPos()), loot.getId(), loot.getSeed());
+            dropLoots(context.serverLevel(), context.resolve(loot.getPos()), loot.getId(), loot.getSeed());
         }
     }
 

@@ -13,6 +13,7 @@ import java.nio.file.Path;
 
 public final class ConfigManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final String DIR_NAME = Constants.MOD_ID;
     private static final String FILE_NAME = "myluckyblock.json";
 
     private static ModConfig config = new ModConfig();
@@ -23,12 +24,17 @@ public final class ConfigManager {
     private ConfigManager() {}
 
     public static void init() {
-        configPath = Services.PLATFORM.getConfigDir().resolve(FILE_NAME);
+        configPath = Services.PLATFORM.getConfigDir().resolve(DIR_NAME).resolve(FILE_NAME);
         load();
     }
 
     public static ModConfig get() {
         return config;
+    }
+
+    private static void sanitize() {
+        config.maxPassengerDepth = Math.max(ModConfig.MIN_PASSENGER_DEPTH, Math.min(ModConfig.MAX_PASSENGER_DEPTH, config.maxPassengerDepth));
+        config.maxSpawnsPerEntry = Math.max(ModConfig.MIN_SPAWNS_PER_ENTRY, Math.min(ModConfig.MAX_SPAWNS_PER_ENTRY, config.maxSpawnsPerEntry));
     }
 
     public static void load() {
@@ -45,9 +51,10 @@ public final class ConfigManager {
             if (loaded != null) {
                 config = loaded;
             }
-        } catch (IOException e) {
-            Constants.LOG.error("Failed to load config", e);
+        } catch (IOException | RuntimeException e) {
+            Constants.LOG.error("Failed to load config, keeping the current values", e);
         }
+        sanitize();
     }
 
     public static void save() {
@@ -56,6 +63,7 @@ public final class ConfigManager {
             return;
         }
         try {
+            sanitize();
             Files.createDirectories(configPath.getParent());
             try (Writer writer = Files.newBufferedWriter(configPath)) {
                 GSON.toJson(config, writer);

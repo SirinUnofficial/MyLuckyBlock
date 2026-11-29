@@ -17,9 +17,9 @@ import net.fabricmc.api.ModInitializer;
 public class MyLuckyBlock implements ModInitializer {
     @Override
     public void onInitialize() {
+        ConfigManager.init();
         FabricAddonLoader.load();
         CommonClass.init();
-        ConfigManager.init();
         ModDataComponents.onInitialize();
         ModBlocks.onInitialize();
         ModBlockEntities.onInitialize();

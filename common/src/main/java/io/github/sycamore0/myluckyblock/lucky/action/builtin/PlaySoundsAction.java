@@ -59,13 +59,13 @@ public final class PlaySoundsAction implements LuckyAction {
         SoundEvent soundEvent = BuiltInRegistries.SOUND_EVENT.get(key);
 
         SoundSource source = parseSource(spec.getSource());
-        ServerLevel level = context.level();
+        ServerLevel serverLevel = context.serverLevel();
         Vec3 pos = spec.getPos().isDefault() ? null : context.resolve(spec.getPos());
         String target = spec.getTarget();
 
         if (TARGET_WORLD.equals(target)) {
             Vec3 at = pos == null ? PosHelper.parseBlockPos(context.pos()) : pos;
-            level.playSound(null, at.x, at.y, at.z, soundEvent, source, spec.getVolume(), spec.getPitch());
+            serverLevel.playSound(null, at.x, at.y, at.z, soundEvent, source, spec.getVolume(), spec.getPitch());
             return;
         }
 
@@ -88,7 +88,7 @@ public final class PlaySoundsAction implements LuckyAction {
             serverPlayer.connection.send(new ClientboundSoundPacket(
                     BuiltInRegistries.SOUND_EVENT.wrapAsHolder(soundEvent),
                     source, pos.x, pos.y, pos.z,
-                    spec.getVolume(), spec.getPitch(), level.getRandom().nextLong()));
+                    spec.getVolume(), spec.getPitch(), serverLevel.getRandom().nextLong()));
         }
     }
 

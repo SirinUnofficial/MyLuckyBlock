@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 public record AddonPackProvider(PackType type) implements RepositorySource {
-    private static final PackSelectionConfig SELECTION_CONFIG = new PackSelectionConfig(true, Pack.Position.TOP, false);
+    private static final PackSelectionConfig SELECTION_CONFIG = new PackSelectionConfig(true, Pack.Position.BOTTOM, false);
     private static final PackSource SOURCE = PackSource.BUILT_IN;
 
     @Override

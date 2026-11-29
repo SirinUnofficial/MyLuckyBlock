@@ -56,7 +56,7 @@ public final class LuckyWellAction implements LuckyAction {
             spec = LuckyWellSpec.DEFAULT;
         }
 
-        ServerLevel level = context.level();
+        ServerLevel serverLevel = context.serverLevel();
         BlockPos luckyPos = context.pos().below(2);
 
         Block wall = resolveBlock(spec.wallBlock(), DEFAULT_WALL_BLOCK, "wall_block");
@@ -72,7 +72,7 @@ public final class LuckyWellAction implements LuckyAction {
                     continue;
                 }
                 for (int dy = 0; dy <= WATER_LEVEL; dy++) {
-                    level.setBlockAndUpdate(luckyPos.offset(dx, dy, dz), wall.defaultBlockState());
+                    serverLevel.setBlockAndUpdate(luckyPos.offset(dx, dy, dz), wall.defaultBlockState());
                 }
             }
         }
@@ -80,7 +80,7 @@ public final class LuckyWellAction implements LuckyAction {
         for (int dx = -RADIUS; dx <= RADIUS; dx += 2 * RADIUS) {
             for (int dz = -RADIUS; dz <= RADIUS; dz += 2 * RADIUS) {
                 for (int i = 0; i < FENCE_HEIGHT; i++) {
-                    level.setBlockAndUpdate(luckyPos.offset(dx, FENCE_BOTTOM + i, dz),
+                    serverLevel.setBlockAndUpdate(luckyPos.offset(dx, FENCE_BOTTOM + i, dz),
                             fence.defaultBlockState());
                 }
             }
@@ -89,7 +89,7 @@ public final class LuckyWellAction implements LuckyAction {
         for (int dx = -RADIUS; dx <= RADIUS; dx++) {
             for (int dz = -RADIUS; dz <= RADIUS; dz++) {
                 boolean center = dx == 0 && dz == 0;
-                level.setBlockAndUpdate(luckyPos.offset(dx, LID_LEVEL, dz),
+                serverLevel.setBlockAndUpdate(luckyPos.offset(dx, LID_LEVEL, dz),
                         center ? glass.defaultBlockState() : lidState(lid, dx, dz));
             }
         }
@@ -97,19 +97,19 @@ public final class LuckyWellAction implements LuckyAction {
         for (int dx = -RADIUS; dx <= RADIUS; dx++) {
             for (int dz = -RADIUS; dz <= RADIUS; dz++) {
                 BlockPos lidPos = luckyPos.offset(dx, LID_LEVEL, dz);
-                BlockState current = level.getBlockState(lidPos);
-                BlockState corrected = Block.updateFromNeighbourShapes(current, level, lidPos);
+                BlockState current = serverLevel.getBlockState(lidPos);
+                BlockState corrected = Block.updateFromNeighbourShapes(current, serverLevel, lidPos);
                 if (corrected != current) {
-                    level.setBlock(lidPos, corrected, Block.UPDATE_CLIENTS);
+                    serverLevel.setBlock(lidPos, corrected, Block.UPDATE_CLIENTS);
                 }
             }
         }
 
         LuckyBlockOverrides luckyBlockOverrides = spec.luckyBlock() == null ? LuckyBlockOverrides.DEFAULT : spec.luckyBlock();
         Block luckyBlock = resolveLuckyBlock(luckyBlockOverrides.id());
-        level.setBlockAndUpdate(luckyPos, luckyBlock.defaultBlockState());
+        serverLevel.setBlockAndUpdate(luckyPos, luckyBlock.defaultBlockState());
 
-        BlockEntity blockEntity = level.getBlockEntity(luckyPos);
+        BlockEntity blockEntity = serverLevel.getBlockEntity(luckyPos);
         if (!(blockEntity instanceof LuckyBlockEntity luckyBlockEntity)) {
             Constants.LOG.warn("Lucky well: {} has no lucky block entity, aborting", luckyPos);
             return;
@@ -120,11 +120,11 @@ public final class LuckyWellAction implements LuckyAction {
             String blockId = luckyBlockOverrides.id() != null && !luckyBlockOverrides.id().isBlank()
                     ? luckyBlockOverrides.id()
                     : BuiltInRegistries.BLOCK.getKey(luckyBlock).toString();
-            ActionSupport.applyBlockEntityData(level, luckyPos, blockId, luckyBlockOverrides.nbt(), luckyBlockOverrides.dataComponents());
+            ActionSupport.applyBlockEntityData(serverLevel, luckyPos, blockId, luckyBlockOverrides.nbt(), luckyBlockOverrides.dataComponents());
         }
 
-        level.setBlockAndUpdate(luckyPos.above(1), plate.defaultBlockState());
-        level.setBlockAndUpdate(luckyPos.above(2), water.defaultBlockState());
+        serverLevel.setBlockAndUpdate(luckyPos.above(1), plate.defaultBlockState());
+        serverLevel.setBlockAndUpdate(luckyPos.above(2), water.defaultBlockState());
 
         LuckyEventDataManager manager = LuckyBlockTrigger.manager;
         if (manager != null && !manager.isLoaded(OUTCOME_GROUP)) {
@@ -183,15 +183,15 @@ public final class LuckyWellAction implements LuckyAction {
     }
 
     @Nullable
-    private static Block lookupBlock(@Nullable String id) {
-        if (id == null || id.isBlank()) {
+    private static Block lookupBlock(@Nullable String blockId) {
+        if (blockId == null || blockId.isBlank()) {
             return null;
         }
-        ResourceLocation location = ResourceLocation.tryParse(id);
-        if (location == null) {
+        ResourceLocation id = ResourceLocation.tryParse(blockId);
+        if (id == null) {
             return null;
         }
-        Block block = BuiltInRegistries.BLOCK.get(location);
+        Block block = BuiltInRegistries.BLOCK.get(id);
         return block == Blocks.AIR ? null : block;
     }
 }

@@ -1,24 +1,43 @@
 package io.github.sycamore0.myluckyblock.lucky.addon;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import io.github.sycamore0.myluckyblock.Constants;
+import io.github.sycamore0.myluckyblock.config.AddonLimits;
 import io.github.sycamore0.myluckyblock.platform.Services;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.security.MessageDigest;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 
 public record AddonManifest(int protocolVersion, List<Entry> entries) {
     public static final int PROTOCOL_VERSION = 1;
     public static final AddonManifest EMPTY = new AddonManifest(PROTOCOL_VERSION, List.of());
 
-    public record Entry(String fileName, String sha1, List<String> blockIds) {
+    private static final int WIRE_MAX_ADDONS = AddonLimits.HARD_MAX_ADDONS;
+    private static final int WIRE_MAX_BLOCK_IDS = AddonLimits.HARD_MAX_BLOCK_IDS;
+    private static final int MAX_FILE_NAME = 128;
+    private static final int MAX_BLOCK_ID_CHARS = 128;
+    private static final long MAX_PACKET_BYTES = 900_000L;
+
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> BLOCK_IDS_CODEC =
+            ByteBufCodecs.collection(ArrayList::new,
+                    ByteBufCodecs.stringUtf8(MAX_BLOCK_ID_CHARS), WIRE_MAX_BLOCK_IDS);
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, Entry> ENTRY_STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.stringUtf8(MAX_FILE_NAME), Entry::fileName,
+            BLOCK_IDS_CODEC, Entry::blockIds,
+            Entry::new);
+
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<Entry>> ENTRIES_CODEC = ByteBufCodecs.collection(ArrayList::new, ENTRY_STREAM_CODEC, WIRE_MAX_ADDONS);
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, AddonManifest> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, AddonManifest::protocolVersion,
+            ENTRIES_CODEC, AddonManifest::entries,
+            AddonManifest::new);
+
+    public record Entry(String fileName, List<String> blockIds) {
         public Entry {
             blockIds = List.copyOf(blockIds);
         }
@@ -33,91 +52,43 @@ public record AddonManifest(int protocolVersion, List<Entry> entries) {
     }
 
     public static AddonManifest create(List<AddonSource> sources) {
-        List<Entry> entries = new ArrayList<>(sources.size());
+        List<Entry> entries = new ArrayList<>(Math.min(sources.size(), WIRE_MAX_ADDONS));
+        long budget = MAX_PACKET_BYTES;
         for (AddonSource source : sources) {
-            List<String> ids = new ArrayList<>(source.definitions().size());
-            source.definitions().forEach(definition -> ids.add(definition.id()));
-            entries.add(new Entry(source.fileName(), sha1(source.path()), ids));
+            String fileName = truncate(source.fileName());
+            List<String> ids = new ArrayList<>(Math.min(source.definitions().size(), WIRE_MAX_BLOCK_IDS));
+            for (AddonLuckyBlockDefinition definition : source.definitions()) {
+                String id = definition.id();
+                if (id.length() > MAX_BLOCK_ID_CHARS) {
+                    Constants.LOG.warn("[Addon] {} defines a block id longer than {} characters, skipping it", fileName, MAX_BLOCK_ID_CHARS);
+                    continue;
+                }
+                ids.add(id);
+            }
+            long size = utf8Length(fileName) + utf8Length(ids);
+            if (size > budget) {
+                Constants.LOG.warn("[Addon] The addon manifest exceeds {} bytes, only the first {} archive(s) are sent", MAX_PACKET_BYTES, entries.size());
+                break;
+            }
+            budget -= size;
+            entries.add(new Entry(fileName, ids));
         }
         return new AddonManifest(PROTOCOL_VERSION, entries);
     }
 
-    public String fingerprint() {
-        return sha1(toJsonString().getBytes(StandardCharsets.UTF_8));
+    private static String truncate(String value) {
+        return value.length() <= AddonManifest.MAX_FILE_NAME ? value : value.substring(0, AddonManifest.MAX_FILE_NAME);
     }
 
-    public String toJsonString() {
-        return Constants.GSON.toJson(toJson());
+    private static long utf8Length(String value) {
+        return value.getBytes(StandardCharsets.UTF_8).length + 2L;
     }
 
-    public JsonObject toJson() {
-        JsonObject root = new JsonObject();
-        root.addProperty("protocol", protocolVersion);
-        JsonArray array = new JsonArray();
-        for (Entry entry : entries) {
-            JsonObject json = new JsonObject();
-            json.addProperty("file", entry.fileName());
-            json.addProperty("sha1", entry.sha1());
-            JsonArray ids = new JsonArray();
-            entry.blockIds().forEach(ids::add);
-            json.add("blocks", ids);
-            array.add(json);
+    private static long utf8Length(List<String> values) {
+        long total = 5L;
+        for (String value : values) {
+            total += utf8Length(value);
         }
-        root.add("entries", array);
-        return root;
-    }
-
-    public static AddonManifest fromJsonString(String json) {
-        try {
-            JsonObject root = Constants.GSON.fromJson(json, JsonObject.class);
-            return root == null ? EMPTY : fromJson(root);
-        } catch (RuntimeException e) {
-            Constants.LOG.warn("[Addon] Failed to parse addon manifest: {}", e.getMessage());
-            return EMPTY;
-        }
-    }
-
-    public static AddonManifest fromJson(JsonObject root) {
-        int protocol = root.has("protocol") && !root.get("protocol").isJsonNull() ? root.get("protocol").getAsInt() : 0;
-        List<Entry> entries = new ArrayList<>();
-        JsonArray array = root.getAsJsonArray("entries");
-        if (array != null) {
-            for (JsonElement element : array) {
-                if (!element.isJsonObject()) continue;
-                JsonObject json = element.getAsJsonObject();
-                List<String> ids = new ArrayList<>();
-                JsonArray blocks = json.getAsJsonArray("blocks");
-                if (blocks != null) {
-                    for (JsonElement block : blocks) {
-                        if (block.isJsonPrimitive()) ids.add(block.getAsString());
-                    }
-                }
-                entries.add(new Entry(string(json, "file"), string(json, "sha1"), ids));
-            }
-        }
-        return new AddonManifest(protocol, entries);
-    }
-
-    private static String string(JsonObject json, String key) {
-        JsonElement element = json.get(key);
-        return element == null || element.isJsonNull() ? "" : element.getAsString();
-    }
-
-    private static String sha1(Path path) {
-        try {
-            return sha1(Files.readAllBytes(path));
-        } catch (Exception e) {
-            Constants.LOG.warn("[Addon] Failed to hash {}: {}", path, e.getMessage());
-            return "";
-        }
-    }
-
-    private static String sha1(byte[] data) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(data));
-        } catch (Exception e) {
-            Constants.LOG.warn("[Addon] Failed to hash addon manifest: {}", e.getMessage());
-            return "";
-        }
+        return total;
     }
 }

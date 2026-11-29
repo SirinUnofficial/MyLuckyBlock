@@ -49,9 +49,9 @@ public class LuckyEventsReloadListener implements PreparableReloadListener, ILuc
 
     private Set<String> loadDisabled(ResourceManager manager) {
         Set<String> disabledPackSet = new HashSet<>();
-        ResourceLocation location = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, Constants.DISABLED_DATA_PATH);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, Constants.DISABLED_DATA_PATH);
 
-        List<Resource> resources = manager.getResourceStack(location);
+        List<Resource> resources = manager.getResourceStack(id);
 
         for (Resource resource : resources) {
             try (Reader reader = resource.openAsReader()) {

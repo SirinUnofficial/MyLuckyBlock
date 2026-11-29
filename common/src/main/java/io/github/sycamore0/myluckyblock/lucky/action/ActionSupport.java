@@ -43,7 +43,7 @@ public final class ActionSupport {
         }
     }
 
-    public static Vec3 spread(ServerLevel level, Vec3 pos, @Nullable Vector3 spread) {
+    public static Vec3 spread(ServerLevel serverLevel, Vec3 pos, @Nullable Vector3 spread) {
         if (spread == null) {
             return pos;
         }
@@ -54,9 +54,9 @@ public final class ActionSupport {
             return pos;
         }
         return pos.add(
-                Mth.randomBetween(level.getRandom(), (float) -x, (float) x),
-                Mth.randomBetween(level.getRandom(), (float) -y, (float) y),
-                Mth.randomBetween(level.getRandom(), (float) -z, (float) z));
+                Mth.randomBetween(serverLevel.getRandom(), (float) -x, (float) x),
+                Mth.randomBetween(serverLevel.getRandom(), (float) -y, (float) y),
+                Mth.randomBetween(serverLevel.getRandom(), (float) -z, (float) z));
     }
 
     public static void applyBlockEntityData(ServerLevel serverLevel, BlockPos blockPos, String blockId, @Nullable String nbtString, @Nullable JsonObject dataComponentsElement) {
@@ -102,27 +102,27 @@ public final class ActionSupport {
             return null;
         }
 
-        String id = blockId;
+        String rawId = blockId;
         JsonObject inline = null;
         int bracket = blockId.indexOf('[');
         if (bracket >= 0) {
             int end = blockId.lastIndexOf(']');
             if (end > bracket) {
-                id = blockId.substring(0, bracket);
+                rawId = blockId.substring(0, bracket);
                 inline = parseInlineState(blockId.substring(bracket + 1, end));
             }
         }
 
-        ResourceLocation location;
+        ResourceLocation id;
         try {
-            location = ResourceLocation.parse(id.trim());
+            id = ResourceLocation.parse(rawId.trim());
         } catch (Exception e) {
             Constants.LOG.warn("Invalid block id '{}': {}", blockId, e.getMessage());
             return null;
         }
 
-        Block block = BuiltInRegistries.BLOCK.get(location);
-        if (block == Blocks.AIR && !"minecraft:air".equals(location.toString())) {
+        Block block = BuiltInRegistries.BLOCK.get(id);
+        if (block == Blocks.AIR && !"minecraft:air".equals(id.toString())) {
             Constants.LOG.warn("Unknown block id '{}', skipping", blockId);
             return null;
         }

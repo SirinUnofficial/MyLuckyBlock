@@ -14,29 +14,22 @@ import java.util.Set;
 
 public final class AddonClientState {
     private static volatile Set<ResourceLocation> disabledBlocks = Set.of();
-    private static volatile boolean verified;
 
     private AddonClientState() {
     }
 
     public static void update(List<String> disabledIds) {
         Set<ResourceLocation> ids = new LinkedHashSet<>();
-        for (String id : disabledIds) {
-            ResourceLocation location = ResourceLocation.tryParse(id);
-            if (location != null) ids.add(location);
+        for (String disabledId : disabledIds) {
+            ResourceLocation id = ResourceLocation.tryParse(disabledId);
+            if (id != null) ids.add(id);
         }
         disabledBlocks = Set.copyOf(ids);
-        verified = true;
         if (!ids.isEmpty()) {
             List<String> names = new ArrayList<>();
-            ids.forEach(location -> names.add(location.toString()));
-            Constants.LOG.info("[Addon] {} block(s) are not available on this server: {}",
-                    names.size(), String.join(", ", names));
+            ids.forEach(id -> names.add(id.toString()));
+            Constants.LOG.info("[Addon] {} block(s) are not available on this server: {}", names.size(), String.join(", ", names));
         }
-    }
-
-    public static boolean isVerified() {
-        return verified;
     }
 
     public static boolean isDisabled(Block block) {
@@ -45,9 +38,9 @@ public final class AddonClientState {
         return blockId != null && disabledBlocks.contains(blockId);
     }
 
-    public static boolean isDisabled(ItemStack stack) {
-        return !stack.isEmpty()
-                && stack.getItem() instanceof BlockItem blockItem
+    public static boolean isDisabled(ItemStack itemStack) {
+        return !itemStack.isEmpty()
+                && itemStack.getItem() instanceof BlockItem blockItem
                 && isDisabled(blockItem.getBlock());
     }
 }

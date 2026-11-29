@@ -16,7 +16,7 @@ public final class AddParticlesAction implements LuckyAction {
     @Override
     public void execute(ActionContext context, JsonObject step) {
         for (AddParticleSpec particle : LuckyActions.spec(step, AddParticleSpec.class)) {
-            addParticles(context.level(), particle.getId(),
+            addParticles(context.serverLevel(), particle.getId(),
                     context.resolve(particle.getPos()),
                     particle.getCount(),
                     particle.getDelta().getX(), particle.getDelta().getY(), particle.getDelta().getZ(),

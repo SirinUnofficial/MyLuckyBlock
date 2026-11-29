@@ -9,9 +9,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public record ActionContext(ServerLevel level, @Nullable Player player, BlockPos pos) {
+public record ActionContext(ServerLevel serverLevel, @Nullable Player player, BlockPos pos) {
     public Vec3 resolve(PositionSpec spec) {
-        return ActionSupport.spread(level, resolvePos(spec.getSrc(), spec.getOffset()), spec.getSpread());
+        return ActionSupport.spread(serverLevel, resolvePos(spec.getSrc(), spec.getOffset()), spec.getSpread());
     }
 
     public Vec3 resolvePos(PosSrc posSrc, Vec3 offset) {

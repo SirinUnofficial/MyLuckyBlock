@@ -1,12 +1,11 @@
 package io.github.sycamore0.myluckyblock.lucky.addon;
 
 import io.github.sycamore0.myluckyblock.Constants;
+import io.github.sycamore0.myluckyblock.config.AddonLimits;
+import io.github.sycamore0.myluckyblock.config.ConfigManager;
 import net.minecraft.resources.ResourceLocation;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.Reader;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -24,11 +23,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-public record AddonSource(Path path, String fileName, String rootPrefix, boolean hasPackMeta,
-                          List<AddonLuckyBlockDefinition> definitions) {
+public record AddonSource(Path path, String fileName, String rootPrefix, boolean hasPackMeta, List<AddonLuckyBlockDefinition> definitions) {
     private static final String ZIP_EXTENSION = ".zip";
     private static final String PACK_META = "pack.mcmeta";
     private static final String LUCKY_DIR = "lucky/";
+    private static final String DATA_DIR = "data/";
 
     private static final Map<Path, List<AddonSource>> CACHE = new ConcurrentHashMap<>();
 
@@ -40,7 +39,14 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
         return !definitions.isEmpty();
     }
 
+    public static void invalidate() {
+        CACHE.clear();
+    }
+
     public static List<AddonSource> scan(Path addonsDir) {
+        if (!ConfigManager.get().enableAddons) {
+            return List.of();
+        }
         return CACHE.computeIfAbsent(addonsDir.toAbsolutePath().normalize(), AddonSource::scanUncached);
     }
 
@@ -73,8 +79,13 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
         archives.sort(Comparator.comparing(file -> file.getFileName().toString()));
 
         Set<ResourceLocation> seenIds = new HashSet<>();
-        List<AddonSource> sources = new ArrayList<>(archives.size());
+        int maxAddons = AddonLimits.HARD_MAX_ADDONS;
+        List<AddonSource> sources = new ArrayList<>(Math.min(archives.size(), maxAddons));
         for (Path archive : archives) {
+            if (sources.size() >= maxAddons) {
+                Constants.LOG.warn("[Addon] More than {} addon archives, ignoring the rest", maxAddons);
+                break;
+            }
             AddonSource source = read(archive, seenIds);
             if (source != null) sources.add(source);
         }
@@ -86,7 +97,22 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
 
     private static AddonSource read(Path archive, Set<ResourceLocation> seenIds) {
         String fileName = archive.getFileName().toString();
+        try {
+            long maxArchiveBytes = AddonLimits.ARCHIVE_BYTES;
+            if (Files.size(archive) > maxArchiveBytes) {
+                Constants.LOG.warn("[Addon] Ignoring {}: archive is larger than {} bytes", fileName, maxArchiveBytes);
+                return null;
+            }
+        } catch (IOException e) {
+            Constants.LOG.error("[Addon] Failed to inspect {}: {}", fileName, e.getMessage());
+            return null;
+        }
         try (ZipFile zip = new ZipFile(archive.toFile())) {
+            long maxEntries = AddonLimits.ZIP_ENTRIES;
+            if (countEntries(zip, maxEntries) > maxEntries) {
+                Constants.LOG.warn("[Addon] Ignoring {}: more than {} entries", fileName, maxEntries);
+                return null;
+            }
             String rootPrefix = detectRootPrefix(zip);
             if (rootPrefix == null) {
                 Constants.LOG.warn("[Addon] {} is not an addon archive: expected pack.mcmeta, lucky/, assets/ or data/ at the root", fileName);
@@ -100,6 +126,19 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
             return null;
         }
     }
+
+    private static long countEntries(ZipFile zip, long maxEntries) {
+        long count = 0;
+        Enumeration<? extends ZipEntry> entries = zip.entries();
+        while (entries.hasMoreElements() && count <= maxEntries) {
+            entries.nextElement();
+            count++;
+        }
+        return count;
+    }
+
+
+
 
     private static String detectRootPrefix(ZipFile zip) {
         boolean markerAtRoot = false;
@@ -131,15 +170,15 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
         return path.equals(PACK_META)
                 || path.startsWith(LUCKY_DIR)
                 || path.startsWith("assets/")
-                || path.startsWith("data/");
+                || path.startsWith(DATA_DIR);
     }
 
-    private static List<AddonLuckyBlockDefinition> readDefinitions(ZipFile zip, String rootPrefix, String fileName,
-                                                                  Set<ResourceLocation> seenIds) {
+    private static List<AddonLuckyBlockDefinition> readDefinitions(ZipFile zipFile, String rootPrefix, String fileName, Set<ResourceLocation> seenIds) {
         String prefix = rootPrefix + LUCKY_DIR;
+        int maxBlocks = AddonLimits.HARD_MAX_BLOCK_IDS;
         List<AddonLuckyBlockDefinition> definitions = new ArrayList<>();
 
-        Enumeration<? extends ZipEntry> zipEntries = zip.entries();
+        Enumeration<? extends ZipEntry> zipEntries = zipFile.entries();
         while (zipEntries.hasMoreElements()) {
             ZipEntry zipEntry = zipEntries.nextElement();
             if (zipEntry.isDirectory()) continue;
@@ -150,8 +189,15 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
             if (relative.isEmpty() || relative.indexOf('/') >= 0) continue;
 
             AddonLuckyBlockDefinition definition;
-            try (Reader reader = new BufferedReader(new InputStreamReader(zip.getInputStream(zipEntry), StandardCharsets.UTF_8))) {
-                definition = Constants.GSON.fromJson(reader, AddonLuckyBlockDefinition.class);
+            try (InputStream stream = zipFile.getInputStream(zipEntry)) {
+                byte[] bytes = readBounded(stream);
+                if (bytes == null) {
+                    Constants.LOG.warn("[Addon] Skipping {}:{}: definition is larger than {} bytes", fileName, relative, AddonLimits.DEFINITION_BYTES);
+                    continue;
+                }
+                try (Reader reader = new BufferedReader(new InputStreamReader(new java.io.ByteArrayInputStream(bytes), StandardCharsets.UTF_8))) {
+                    definition = Constants.GSON.fromJson(reader, AddonLuckyBlockDefinition.class);
+                }
             } catch (Exception e) {
                 Constants.LOG.error("[Addon] Failed to parse {}:{}: {}", fileName, relative, e.getMessage());
                 continue;
@@ -171,10 +217,27 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
                 continue;
             }
 
+            if (definitions.size() >= maxBlocks) {
+                Constants.LOG.warn("[Addon] {} defines more than {} blocks, ignoring the rest", fileName, maxBlocks);
+                break;
+            }
             definitions.add(definition);
             Constants.LOG.info("[Addon] Parsed block {} from {}:{}", id, fileName, relative);
         }
 
         return List.copyOf(definitions);
+    }
+
+    private static byte[] readBounded(InputStream stream) throws IOException {
+        byte[] buffer = new byte[8192];
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        long total = 0;
+        int read;
+        while ((read = stream.read(buffer)) >= 0) {
+            total += read;
+            if (total > AddonLimits.DEFINITION_BYTES) return null;
+            out.write(buffer, 0, read);
+        }
+        return out.toByteArray();
     }
 }

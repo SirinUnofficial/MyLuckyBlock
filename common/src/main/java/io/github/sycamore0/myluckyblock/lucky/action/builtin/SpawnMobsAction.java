@@ -3,6 +3,7 @@ package io.github.sycamore0.myluckyblock.lucky.action.builtin;
 import com.google.gson.JsonObject;
 import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.config.ConfigManager;
+import io.github.sycamore0.myluckyblock.config.ModConfig;
 import io.github.sycamore0.myluckyblock.lucky.action.ActionContext;
 import io.github.sycamore0.myluckyblock.lucky.action.ActionSupport;
 import io.github.sycamore0.myluckyblock.lucky.action.LuckyAction;
@@ -26,19 +27,23 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public final class SpawnMobsAction implements LuckyAction {
-    private static final int MAX_COUNT = 64;
+    private static int maxSpawns() {
+        return Mth.clamp(ConfigManager.get().maxSpawnsPerEntry,
+                ModConfig.MIN_SPAWNS_PER_ENTRY, ModConfig.MAX_SPAWNS_PER_ENTRY);
+    }
 
     private static int maxPassengerDepth() {
-        return Mth.clamp(ConfigManager.get().maxPassengerDepth, 1, 64);
+        return Mth.clamp(ConfigManager.get().maxPassengerDepth,
+                ModConfig.MIN_PASSENGER_DEPTH, ModConfig.MAX_PASSENGER_DEPTH);
     }
 
     @Override
     public void execute(ActionContext context, JsonObject step) {
         for (SpawnMobSpec mob : LuckyActions.spec(step, SpawnMobSpec.class)) {
-            int count = Mth.clamp(ActionSupport.roll(mob.isUseRandom(), mob.getRandomNum(), mob.getNum()), 0, MAX_COUNT);
+            int count = Mth.clamp(ActionSupport.roll(mob.isUseRandom(), mob.getRandomNum(), mob.getNum()), 0, maxSpawns());
             for (int i = 0; i < count; i++) {
                 Vec3 pos = context.resolve(mob.getPos());
-                spawn(context.level(), mob, pos);
+                spawn(context.serverLevel(), mob, pos);
             }
         }
     }
@@ -46,8 +51,9 @@ public final class SpawnMobsAction implements LuckyAction {
     @Override
     public void validate(JsonObject step) {
         for (SpawnMobSpec mob : LuckyActions.spec(step, SpawnMobSpec.class)) {
-            if (mob.getNum() < 0 || mob.getNum() > MAX_COUNT) {
-                Constants.LOG.warn("spawn_mobs: 'num' {} is out of range 0..{}, it will be clamped", mob.getNum(), MAX_COUNT);
+            int maxCount = maxSpawns();
+            if (mob.getNum() < 0 || mob.getNum() > maxCount) {
+                Constants.LOG.warn("spawn_mobs: 'num' {} is out of range 0..{}, it will be clamped", mob.getNum(), maxCount);
             }
             validateNode(mob.getId(), 0);
             validatePassengers(mob.getPassengers(), 1);

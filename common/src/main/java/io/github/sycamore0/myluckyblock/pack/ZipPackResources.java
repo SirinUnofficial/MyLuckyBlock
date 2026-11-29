@@ -1,6 +1,7 @@
 package io.github.sycamore0.myluckyblock.pack;
 
 import io.github.sycamore0.myluckyblock.Constants;
+import io.github.sycamore0.myluckyblock.config.AddonLimits;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -10,6 +11,7 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -29,6 +31,7 @@ public final class ZipPackResources extends AbstractPackResources {
     private final String rootPrefix;
     private final Map<String, ZipEntry> entries;
     private final Map<PackType, Set<String>> namespaces;
+    private final long maxEntryBytes;
 
     private ZipPackResources(PackLocationInfo location, ZipFile zip, String rootPrefix) {
         super(location);
@@ -36,6 +39,7 @@ public final class ZipPackResources extends AbstractPackResources {
         this.rootPrefix = rootPrefix;
         this.entries = indexEntries(zip);
         this.namespaces = collectNamespaces();
+        this.maxEntryBytes = AddonLimits.RESOURCE_BYTES;
     }
 
     public static ZipPackResources open(Path archive, String rootPrefix, PackLocationInfo location) throws IOException {
@@ -79,7 +83,37 @@ public final class ZipPackResources extends AbstractPackResources {
 
     private IoSupplier<InputStream> lookup(String relativePath) {
         ZipEntry zipEntry = entries.get(rootPrefix + relativePath);
-        return zipEntry == null ? null : IoSupplier.create(zip, zipEntry);
+        return zipEntry == null ? null : bounded(zipEntry);
+    }
+
+    private IoSupplier<InputStream> bounded(ZipEntry zipEntry) {
+        return () -> new LimitedInputStream(zip.getInputStream(zipEntry), maxEntryBytes);
+    }
+
+    private static final class LimitedInputStream extends FilterInputStream {
+        private long remaining;
+
+        private LimitedInputStream(InputStream stream, long limit) {
+            super(stream);
+            this.remaining = limit;
+        }
+
+        @Override
+        public int read() throws IOException {
+            int value = super.read();
+            if (value >= 0 && --remaining < 0) throw new IOException("Entry is larger than the size limit");
+            return value;
+        }
+
+        @Override
+        public int read(byte @NotNull [] buffer, int offset, int length) throws IOException {
+            int read = super.read(buffer, offset, length);
+            if (read > 0) {
+                remaining -= read;
+                if (remaining < 0) throw new IOException("Entry is larger than the size limit");
+            }
+            return read;
+        }
     }
 
     @Override
@@ -88,8 +122,8 @@ public final class ZipPackResources extends AbstractPackResources {
     }
 
     @Override
-    public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
-        return lookup(type.getDirectory() + "/" + location.getNamespace() + "/" + location.getPath());
+    public IoSupplier<InputStream> getResource(PackType type, ResourceLocation id) {
+        return lookup(type.getDirectory() + "/" + id.getNamespace() + "/" + id.getPath());
     }
 
     @Override
@@ -100,12 +134,12 @@ public final class ZipPackResources extends AbstractPackResources {
             String name = entry.getKey();
             if (!name.startsWith(filter)) continue;
 
-            ResourceLocation location = ResourceLocation.tryBuild(namespace, name.substring(namespacePrefix.length()));
-            if (location == null) {
+            ResourceLocation id = ResourceLocation.tryBuild(namespace, name.substring(namespacePrefix.length()));
+            if (id == null) {
                 Constants.LOG.warn("[Addon] Skipping invalid resource path {}", name);
                 continue;
             }
-            output.accept(location, IoSupplier.create(zip, entry.getValue()));
+            output.accept(id, bounded(entry.getValue()));
         }
     }
 

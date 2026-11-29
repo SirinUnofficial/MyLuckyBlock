@@ -21,8 +21,7 @@ import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 public class BuiltinPacks {
-    private static final PackSelectionConfig ADDON_SELECTION_CONFIG =
-            new PackSelectionConfig(true, Pack.Position.BOTTOM, false);
+    private static final PackSelectionConfig ADDON_SELECTION_CONFIG = new PackSelectionConfig(true, Pack.Position.BOTTOM, false);
 
     @SubscribeEvent
     private static void setupDataPack(AddPackFindersEvent event) {
@@ -42,7 +41,7 @@ public class BuiltinPacks {
                 Component.translatable("pack.name." + packName),
                 PackSource.create(decorateWithSource("pack.source.builtin"), defaultEnabled),
                 false,
-                Pack.Position.TOP
+                Pack.Position.BOTTOM
         );
     }
 

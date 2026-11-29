@@ -36,7 +36,7 @@ public final class DropItemsAction implements LuckyAction {
                 continue;
             }
             Vec3 pos = context.resolve(item.getPos());
-            dropItems(context.level(), pos, item.getId(), count, item.getName(), item.isNameVisible(), item.getDesc(), item.getNbt(), item.getDataComponents());
+            dropItems(context.serverLevel(), pos, item.getId(), count, item.getName(), item.isNameVisible(), item.getDesc(), item.getNbt(), item.getDataComponents());
         }
     }
 

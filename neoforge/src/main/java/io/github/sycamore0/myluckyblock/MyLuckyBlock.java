@@ -20,9 +20,9 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(Constants.MOD_ID)
 public class MyLuckyBlock {
     public MyLuckyBlock(IEventBus eventBus, ModContainer container) {
+        ConfigManager.init();
         NeoForgeAddonLoader.load();
         CommonClass.init();
-        ConfigManager.init();
         ModDataComponents.onInitialize(eventBus);
         ModBlocks.onInitialize(eventBus);
         ModBlockEntities.onInitialize(eventBus);
@@ -30,6 +30,7 @@ public class MyLuckyBlock {
         ModRecipes.onInitialize(eventBus);
         NeoForge.EVENT_BUS.register(ModEventHandlers.class);
         NeoForge.EVENT_BUS.addListener(NeoForgeAddonHandshake::onPlayerJoin);
+        NeoForge.EVENT_BUS.addListener(NeoForgeAddonHandshake::onServerStarted);
         BuiltinPacks.onInitialize(eventBus);
 
         if (Services.PLATFORM.isClient()) {
