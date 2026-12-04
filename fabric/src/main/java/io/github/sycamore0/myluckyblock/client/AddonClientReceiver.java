@@ -1,9 +1,9 @@
 package io.github.sycamore0.myluckyblock.client;
 
-import io.github.sycamore0.myluckyblock.config.ConfigManager;
 import io.github.sycamore0.myluckyblock.lucky.addon.AddonClientState;
 import io.github.sycamore0.myluckyblock.lucky.addon.AddonHandshake;
 import io.github.sycamore0.myluckyblock.lucky.addon.AddonManifest;
+import io.github.sycamore0.myluckyblock.lucky.addon.FabricAddonLoader;
 import io.github.sycamore0.myluckyblock.network.AddonManifestPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -23,11 +23,7 @@ public final class AddonClientReceiver {
     }
 
     private static void receive(AddonManifest serverManifest) {
-        if (!ConfigManager.get().enableAddons) {
-            AddonClientState.update(List.of());
-            return;
-        }
-        AddonManifest localManifest = AddonManifest.local();
+        AddonManifest localManifest = FabricAddonLoader.getManifest();
         AddonHandshake.Result result = AddonHandshake.compare(serverManifest, localManifest);
 
         if (result == AddonHandshake.Result.MATCH) {

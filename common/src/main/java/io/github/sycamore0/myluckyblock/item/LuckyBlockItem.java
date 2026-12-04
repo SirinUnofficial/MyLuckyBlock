@@ -25,15 +25,16 @@ public class LuckyBlockItem extends BlockItem {
 
     @Override
     public @NotNull InteractionResult place(@NotNull BlockPlaceContext context) {
-        if (context.getLevel().isClientSide && AddonClientState.isDisabled(getBlock())) {
-            return InteractionResult.FAIL;
+        Level level = context.getLevel();
+        if (level.isClientSide) {
+            return AddonClientState.isDisabled(getBlock()) ? InteractionResult.FAIL : super.place(context);
         }
+        LuckyBlockData data = LuckyBlockData.fromItemStack(context.getItemInHand());
         InteractionResult result = super.place(context);
-        if (result.consumesAction() && !context.getLevel().isClientSide) {
-            Level level = context.getLevel();
+        if (result.consumesAction()) {
             BlockPos pos = context.getClickedPos();
-            if (level.getBlockEntity(pos) instanceof LuckyBlockEntity be) {
-                be.applyData(LuckyBlockData.fromItemStack(context.getItemInHand()));
+            if (level.getBlockState(pos).is(getBlock()) && level.getBlockEntity(pos) instanceof LuckyBlockEntity be) {
+                be.applyData(data);
             }
         }
         return result;

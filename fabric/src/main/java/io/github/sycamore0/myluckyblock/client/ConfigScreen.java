@@ -32,6 +32,13 @@ public final class ConfigScreen {
                 .build());
 
         general.addEntry(entry
+                .startBooleanToggle(Component.translatable("config.myluckyblock.enable_redstone_trigger"), config.enableRedstoneTrigger)
+                .setDefaultValue(true)
+                .setTooltip(tooltip("config.myluckyblock.enable_redstone_trigger.tooltip", "enableRedstoneTrigger"))
+                .setSaveConsumer(v -> config.enableRedstoneTrigger = v)
+                .build());
+
+        general.addEntry(entry
                 .startBooleanToggle(Component.translatable("config.myluckyblock.enable_debug_command"), config.enableDebugCommand)
                 .setDefaultValue(false)
                 .setTooltip(tooltip("config.myluckyblock.enable_debug_command.tooltip", "enableDebugCommand"))

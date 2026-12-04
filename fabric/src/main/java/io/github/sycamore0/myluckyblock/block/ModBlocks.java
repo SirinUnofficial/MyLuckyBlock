@@ -11,10 +11,12 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 public class ModBlocks {
+    public static final String MY_LUCKY_BLOCK_ID = "my_lucky_block";
+
     public static final Block MY_LUCKY_BLOCK;
 
     static {
-        MY_LUCKY_BLOCK = register("my_lucky_block", new LuckyBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.5f).explosionResistance(5000000.0f)), Constants.EVENT_PACK_GROUP_NAME);
+        MY_LUCKY_BLOCK = register(MY_LUCKY_BLOCK_ID, new LuckyBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.5f).explosionResistance(5000000.0f)), Constants.EVENT_PACK_GROUP_NAME);
         ModBlocksCommon.setLuckyBlock(() -> MY_LUCKY_BLOCK);
     }
 

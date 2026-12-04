@@ -6,8 +6,6 @@ import io.github.sycamore0.myluckyblock.block.LuckyBlock;
 import io.github.sycamore0.myluckyblock.block.LuckyBlockData;
 import io.github.sycamore0.myluckyblock.block.LuckyBlockEntity;
 import io.github.sycamore0.myluckyblock.block.ModBlocksCommon;
-import io.github.sycamore0.myluckyblock.event.LuckyBlockTrigger;
-import io.github.sycamore0.myluckyblock.lucky.LuckyEventDataManager;
 import io.github.sycamore0.myluckyblock.lucky.action.ActionContext;
 import io.github.sycamore0.myluckyblock.lucky.action.ActionSupport;
 import io.github.sycamore0.myluckyblock.lucky.action.LuckyAction;
@@ -29,8 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public final class LuckyWellAction implements LuckyAction {
-    static final String OUTCOME_GROUP = "myluckywell";
-    static final String OUTCOME_PACK = OUTCOME_GROUP + ":outcomes";
+    static final String OUTCOME_PACK = "myluckywell:outcomes";
     private static final List<String> OUTCOMES = List.of(OUTCOME_PACK + "#1", OUTCOME_PACK + "#2");
 
     private static final int RADIUS = 1;
@@ -125,11 +122,6 @@ public final class LuckyWellAction implements LuckyAction {
 
         serverLevel.setBlockAndUpdate(luckyPos.above(1), plate.defaultBlockState());
         serverLevel.setBlockAndUpdate(luckyPos.above(2), water.defaultBlockState());
-
-        LuckyEventDataManager manager = LuckyBlockTrigger.manager;
-        if (manager != null && !manager.isLoaded(OUTCOME_GROUP)) {
-            manager.loadEvents(OUTCOME_GROUP, false);
-        }
     }
 
     private static BlockState lidState(Block lid, int dx, int dz) {

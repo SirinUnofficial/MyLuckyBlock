@@ -21,7 +21,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class LuckyEventDataManager {
     private final ILuckyEventsReloadListener listener;
-    private final Map<String, Map<String, LoadedPack>> packsByGroup = new ConcurrentHashMap<>();
+    private final Map<String, LoadedGroup> packsByGroup = new ConcurrentHashMap<>();
 
     public LuckyEventDataManager(ILuckyEventsReloadListener listener) {
         this.listener = listener;
@@ -36,7 +36,8 @@ public class LuckyEventDataManager {
         }
 
         List<EventPack> rawPacks = new ArrayList<>(all.getOrDefault(group, List.of()));
-        if (includeBuiltIn && !group.equals(Constants.EVENT_PACK_GROUP_NAME)) {
+        boolean includesBuiltIn = includeBuiltIn && !group.equals(Constants.EVENT_PACK_GROUP_NAME);
+        if (includesBuiltIn) {
             rawPacks.addAll(all.getOrDefault(Constants.EVENT_PACK_GROUP_NAME, List.of()));
         }
 
@@ -60,9 +61,10 @@ public class LuckyEventDataManager {
             }
         }
 
-        packsByGroup.put(group, Collections.unmodifiableMap(loaded));
+        LoadedGroup loadedGroup = LoadedGroup.from(loaded, includesBuiltIn);
+        packsByGroup.put(group, loadedGroup);
 
-        int totalEvents = loaded.values().stream().mapToInt(LoadedPack::eventCount).sum();
+        int totalEvents = loadedGroup.allEvents().size();
         if (versionSkips > 0) {
             Constants.LOG.info("Loaded group {}: {} packs, {} events ({} skipped for other Minecraft versions)",
                     group, loaded.size(), totalEvents, versionSkips);
@@ -114,36 +116,37 @@ public class LuckyEventDataManager {
         return packsByGroup.containsKey(group);
     }
 
+    public boolean isLoaded(String group, boolean includeBuiltIn) {
+        LoadedGroup loaded = packsByGroup.get(group);
+        return loaded != null && loaded.includesBuiltIn() == (includeBuiltIn && !group.equals(Constants.EVENT_PACK_GROUP_NAME));
+    }
+
     @Nullable
     public EventDefinition getRandomEvent(String group) {
-        List<EventDefinition> all = collect(group, null);
-        if (all.isEmpty()) return null;
-        return all.get(ThreadLocalRandom.current().nextInt(all.size()));
+        LoadedGroup loaded = packsByGroup.get(group);
+        return loaded == null ? null : pickRandom(loaded.allEvents());
     }
 
     @Nullable
     public EventDefinition getRandomEvent(String group, EventType type) {
-        List<EventDefinition> list = collectWithFallback(group, type);
-        if (list.isEmpty()) return null;
-        return list.get(ThreadLocalRandom.current().nextInt(list.size()));
-    }
+        LoadedGroup loaded = packsByGroup.get(group);
+        if (loaded == null) return null;
 
-    private List<EventDefinition> collectWithFallback(String group, EventType type) {
-        List<EventDefinition> list = collect(group, type);
-        for (EventType fallback : fallbacksOf(type)) {
-            if (!list.isEmpty()) break;
-            list = collect(group, fallback);
+        Map<EventType, List<EventDefinition>> byType = loaded.eventsByType();
+        List<EventDefinition> events = byType.get(type);
+        if (events.isEmpty()) {
+            events = switch (type) {
+                case ULTRA_LUCKY -> byType.get(EventType.LUCKY);
+                case ULTRA_UNLUCKY -> byType.get(EventType.UNLUCKY);
+                default -> events;
+            };
         }
-        return list;
+        return pickRandom(events.isEmpty() ? byType.get(EventType.COMMON) : events);
     }
 
-    private static EventType[] fallbacksOf(EventType type) {
-        return switch (type) {
-            case ULTRA_LUCKY -> new EventType[]{EventType.LUCKY, EventType.COMMON};
-            case ULTRA_UNLUCKY -> new EventType[]{EventType.UNLUCKY, EventType.COMMON};
-            case LUCKY, UNLUCKY -> new EventType[]{EventType.COMMON};
-            case COMMON -> new EventType[0];
-        };
+    @Nullable
+    private static EventDefinition pickRandom(List<EventDefinition> events) {
+        return events.isEmpty() ? null : events.get(ThreadLocalRandom.current().nextInt(events.size()));
     }
 
     @Nullable
@@ -154,22 +157,22 @@ public class LuckyEventDataManager {
 
     @Nullable
     public LoadedPack getEventPack(String group, String packKey) {
-        Map<String, LoadedPack> packs = packsByGroup.get(group);
-        return packs == null ? null : packs.get(packKey);
+        LoadedGroup loaded = packsByGroup.get(group);
+        return loaded == null ? null : loaded.packs().get(packKey);
     }
 
     public List<LoadedPack> getAllLoadedPacks() {
         return packsByGroup.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
-                .flatMap(entry -> entry.getValue().entrySet().stream()
+                .flatMap(entry -> entry.getValue().packs().entrySet().stream()
                         .sorted(Map.Entry.comparingByKey())
                         .map(Map.Entry::getValue))
                 .toList();
     }
 
     public Set<String> getPackKeys(String eventPackGroup) {
-        Map<String, LoadedPack> loadedPacks = packsByGroup.get(eventPackGroup);
-        return loadedPacks == null ? Set.of() : loadedPacks.keySet();
+        LoadedGroup loaded = packsByGroup.get(eventPackGroup);
+        return loaded == null ? Set.of() : loaded.packs().keySet();
     }
 
     public Set<Integer> getEventIds(String group, String packKey) {
@@ -184,7 +187,12 @@ public class LuckyEventDataManager {
 
     @Nullable
     public EventDefinition getEventByFullId(String packKey, int eventId) {
-        return getEvent(groupOf(packKey), packKey, eventId);
+        String group = groupOf(packKey);
+        Map<String, List<EventPack>> available = listener.getPacksByGroup();
+        if (!isLoaded(group) && available != null && available.containsKey(group)) {
+            loadEvents(group, false);
+        }
+        return getEvent(group, packKey, eventId);
     }
 
     public Set<Integer> getEventIdsByFullId(String packKey) {
@@ -193,22 +201,10 @@ public class LuckyEventDataManager {
 
     public Set<String> getAllPackKeys() {
         Set<String> allPackKeys = new LinkedHashSet<>();
-        for (Map<String, LoadedPack> loadedPacks : packsByGroup.values()) {
-            allPackKeys.addAll(loadedPacks.keySet());
+        for (LoadedGroup loaded : packsByGroup.values()) {
+            allPackKeys.addAll(loaded.packs().keySet());
         }
         return allPackKeys;
-    }
-
-    private List<EventDefinition> collect(String group, @Nullable EventType type) {
-        Map<String, LoadedPack> packs = packsByGroup.get(group);
-        if (packs == null) return List.of();
-        List<EventDefinition> result = new ArrayList<>();
-        for (LoadedPack pack : packs.values()) {
-            result.addAll(type == null
-                    ? pack.allEvents()
-                    : pack.eventsByType().getOrDefault(type, List.of()));
-        }
-        return result;
     }
 
     @Nullable
@@ -258,6 +254,27 @@ public class LuckyEventDataManager {
 
     public boolean isDataReady() {
         return listener.getPacksByGroup() != null;
+    }
+
+    private record LoadedGroup(
+            Map<String, LoadedPack> packs,
+            List<EventDefinition> allEvents,
+            Map<EventType, List<EventDefinition>> eventsByType,
+            boolean includesBuiltIn
+    ) {
+        private static LoadedGroup from(Map<String, LoadedPack> packs, boolean includesBuiltIn) {
+            List<EventDefinition> all = new ArrayList<>();
+            Map<EventType, List<EventDefinition>> byType = new EnumMap<>(EventType.class);
+            for (EventType type : EventType.values()) {
+                byType.put(type, new ArrayList<>());
+            }
+            for (LoadedPack pack : packs.values()) {
+                all.addAll(pack.allEvents());
+                pack.eventsByType().forEach((type, events) -> byType.get(type).addAll(events));
+            }
+            byType.replaceAll((type, events) -> List.copyOf(events));
+            return new LoadedGroup(Collections.unmodifiableMap(packs), List.copyOf(all), Collections.unmodifiableMap(byType), includesBuiltIn);
+        }
     }
 
     public record LoadedPack(

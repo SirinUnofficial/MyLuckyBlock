@@ -20,6 +20,8 @@
     "config.myluckyblock.restart_required": "§e(Requires Restart)§r ",
     "config.myluckyblock.enable_creative_trigger": "Allow Creative Mode Triggering",
     "config.myluckyblock.enable_creative_trigger.tooltip": "Allow players in creative mode to trigger random events.",
+    "config.myluckyblock.enable_redstone_trigger": "Enable Redstone Triggering",
+    "config.myluckyblock.enable_redstone_trigger.tooltip": "Allow redstone signals to trigger lucky block events, including through lucky well pressure plates.",
     "config.myluckyblock.enable_debug_command": "Allow Debug Command",
     "config.myluckyblock.enable_debug_command.tooltip": "Allow /myluckyblock debug to trigger a specific event by event pack and id.",
     "config.myluckyblock.silence_minecraft_version_skips": "Silence Minecraft Version Skip Warnings",

@@ -2,9 +2,9 @@ package io.github.sycamore0.myluckyblock.event;
 
 import io.github.sycamore0.myluckyblock.block.LuckyBlock;
 import io.github.sycamore0.myluckyblock.block.LuckyBlockData;
-import io.github.sycamore0.myluckyblock.block.LuckyBlockEntity;
 import io.github.sycamore0.myluckyblock.event.listener.LuckyEventsReloadListener;
 import io.github.sycamore0.myluckyblock.lucky.LuckyEventDataManager;
+import io.github.sycamore0.myluckyblock.utils.helper.EnchantmentsHelper;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.core.BlockPos;
@@ -20,13 +20,12 @@ public class ModEventHandlers {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        if (!(blockState.getBlock() instanceof LuckyBlock)) {
+        if (!(blockState.getBlock() instanceof LuckyBlock luckyBlock)) {
             return;
         }
 
-        LuckyBlockData luckyBlockData = blockEntity instanceof LuckyBlockEntity luckyBlockEntity ? luckyBlockEntity.toData() : LuckyBlockData.DEFAULT;
-
-        LuckyBlockTrigger.breakLuckyBlock(serverLevel, player, blockPos, blockState, luckyBlockData);
+        LuckyBlockData data = LuckyBlockTrigger.getBlockData(blockEntity);
+        LuckyBlockTrigger.trigger(serverLevel, player, blockPos, luckyBlock, data, EnchantmentsHelper.checkSilkTouch(player));
     }
 
     public static void onInitialize() {

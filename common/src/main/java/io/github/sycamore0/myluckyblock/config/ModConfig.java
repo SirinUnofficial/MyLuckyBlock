@@ -7,6 +7,7 @@ public class ModConfig {
     public static final int MAX_SPAWNS_PER_ENTRY = 256;
 
     public boolean enableCreativeTrigger = true;
+    public boolean enableRedstoneTrigger = true;
     public boolean enableDebugCommand = false;
     public boolean silenceMinecraftVersionSkipWarnings = true;
     public boolean autoDisableLuckyBlockWorldgen = false;

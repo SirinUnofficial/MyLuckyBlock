@@ -10,15 +10,13 @@ import io.github.sycamore0.myluckyblock.lucky.EventType;
 import io.github.sycamore0.myluckyblock.lucky.LuckyEventDataManager;
 import io.github.sycamore0.myluckyblock.lucky.LuckyEventDispatcher;
 import io.github.sycamore0.myluckyblock.lucky.reader.EventDefinition;
-import io.github.sycamore0.myluckyblock.utils.helper.EnchantmentsHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -28,76 +26,74 @@ import java.util.concurrent.ThreadLocalRandom;
 public class LuckyBlockTrigger {
     public static volatile LuckyEventDataManager manager;
 
-    public static void breakLuckyBlock(Level level, @Nullable Player player, BlockPos blockPos, BlockState blockState) {
-        breakLuckyBlock(level, player, blockPos, blockState, null);
+    public static LuckyBlockData getBlockData(@Nullable BlockEntity blockEntity) {
+        return blockEntity instanceof LuckyBlockEntity luckyBlockEntity ? luckyBlockEntity.toData() : LuckyBlockData.DEFAULT;
     }
 
-    public static void breakLuckyBlock(Level level, @Nullable Player player, BlockPos blockPos, BlockState blockState, @Nullable LuckyBlockData prefetchedData) {
-        if (!(level instanceof ServerLevel serverLevel && blockState.getBlock() instanceof LuckyBlock luckyBlock)) {
+    public static void onRedstoneSignal(ServerLevel serverLevel, BlockPos blockPos, LuckyBlock luckyBlock) {
+        if (!ConfigManager.get().enableRedstoneTrigger || !serverLevel.getBlockState(blockPos).is(luckyBlock)) {
             return;
         }
-
-        if (manager == null || !manager.isDataReady()) {
-            Constants.LOG.warn("Lucky event data is not ready yet, ignoring break at {}", blockPos);
+        LuckyEventDataManager eventManager = manager;
+        if (eventManager == null || !eventManager.isDataReady()) {
             return;
         }
-
-        LuckyBlockData data = prefetchedData;
-        if (data == null) {
-            if (serverLevel.getBlockEntity(blockPos) instanceof LuckyBlockEntity be) {
-                data = be.toData();
-            } else {
-                data = LuckyBlockData.DEFAULT;
-            }
+        LuckyBlockData data = getBlockData(serverLevel.getBlockEntity(blockPos));
+        if (serverLevel.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState())) {
+            trigger(serverLevel, null, blockPos, luckyBlock, data, false);
         }
+    }
 
-        if (!serverLevel.getBlockState(blockPos).isAir()) {
-            serverLevel.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
-        }
-
+    public static void trigger(ServerLevel serverLevel, @Nullable Player player, BlockPos blockPos, LuckyBlock luckyBlock, LuckyBlockData data, boolean silkTouch) {
         if (!ConfigManager.get().enableCreativeTrigger && player != null && player.isCreative()) {
             return;
         }
 
-        if (player != null && EnchantmentsHelper.checkSilkTouch(player)) {
+        if (silkTouch) {
             dropSelf(serverLevel, blockPos, luckyBlock, data);
+            return;
+        }
+
+        LuckyEventDataManager eventManager = manager;
+        if (eventManager == null || !eventManager.isDataReady()) {
+            Constants.LOG.warn("Lucky event data is not ready yet, ignoring break at {}", blockPos);
             return;
         }
 
         String eventPackGroupName = luckyBlock.getEventPackGroupName();
         boolean includeBuiltIn = luckyBlock.isIncludeBuiltIn();
-        if (!manager.isLoaded(eventPackGroupName)) {
-            manager.loadEvents(eventPackGroupName, includeBuiltIn);
+        if (!eventManager.isLoaded(eventPackGroupName, includeBuiltIn)) {
+            eventManager.loadEvents(eventPackGroupName, includeBuiltIn);
         }
 
-        EventDefinition event = selectEvent(eventPackGroupName, data);
+        EventDefinition event = selectEvent(eventManager, eventPackGroupName, data);
         if (event != null) {
             LuckyEventDispatcher.executeLuckyFunction(serverLevel, player, blockPos, event);
         }
     }
 
     @Nullable
-    private static EventDefinition selectEvent(String group, LuckyBlockData luckyBlockData) {
+    private static EventDefinition selectEvent(LuckyEventDataManager eventManager, String group, LuckyBlockData luckyBlockData) {
         if (luckyBlockData.isLimitedOutcomes() && !luckyBlockData.outcomes().isEmpty()) {
             List<String> pool = new ArrayList<>(luckyBlockData.outcomes());
             while (!pool.isEmpty()) {
                 String pick = pool.remove(ThreadLocalRandom.current().nextInt(pool.size()));
-                EventDefinition event = resolveOutcome(pick);
+                EventDefinition event = resolveOutcome(eventManager, pick);
                 if (event != null) return event;
             }
             Constants.LOG.warn("All limited outcomes invalid, fallback to random. group={}", group);
         }
 
         EventType chosenType = chooseTypeByLuckyValue(luckyBlockData.luckyValue());
-        EventDefinition event = manager.getRandomEvent(group, chosenType);
+        EventDefinition event = eventManager.getRandomEvent(group, chosenType);
         if (event == null) {
-            event = manager.getRandomEvent(group);
+            event = eventManager.getRandomEvent(group);
         }
         return event;
     }
 
     @Nullable
-    private static EventDefinition resolveOutcome(String entry) {
+    private static EventDefinition resolveOutcome(LuckyEventDataManager eventManager, String entry) {
         if (entry == null) return null;
         int hashIdx = entry.indexOf('#');
         if (hashIdx <= 0 || hashIdx == entry.length() - 1) {
@@ -112,7 +108,7 @@ public class LuckyBlockTrigger {
             Constants.LOG.warn("Invalid outcome entry (bad id): {}", entry);
             return null;
         }
-        EventDefinition event = manager.getEventByFullId(packKey, eventId);
+        EventDefinition event = eventManager.getEventByFullId(packKey, eventId);
         if (event == null) {
             Constants.LOG.warn("Outcome not found: {}", entry);
         }

@@ -1,7 +1,8 @@
 package io.github.sycamore0.myluckyblock.lucky.addon;
 
 import io.github.sycamore0.myluckyblock.Constants;
-import io.github.sycamore0.myluckyblock.block.LuckyBlock;
+import io.github.sycamore0.myluckyblock.block.ModBlocks;
+import io.github.sycamore0.myluckyblock.block.NeoForgeLuckyBlock;
 import io.github.sycamore0.myluckyblock.item.LuckyBlockItem;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,26 +26,11 @@ import java.util.Map;
 
 @EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public final class NeoForgeAddonLoader {
-    private static final List<AddonLuckyBlockDefinition> PENDING_DEFINITIONS = new ArrayList<>();
     private static final Map<AddonLuckyBlockDefinition, Holder<Block>> REGISTERED_BLOCKS = new LinkedHashMap<>();
-    private static boolean scanned = false;
+    private static AddonManifest pendingManifest = AddonManifest.EMPTY;
+    private static AddonManifest manifest = AddonManifest.EMPTY;
 
     private NeoForgeAddonLoader() {
-    }
-
-    public static void load() {
-        if (scanned) return;
-        scanned = true;
-
-        Path addonsDir = FMLPaths.CONFIGDIR.get().resolve(Constants.ADDONS_PATH);
-        for (AddonSource source : AddonSource.scan(addonsDir)) {
-            for (AddonLuckyBlockDefinition definition : source.definitions()) {
-                PENDING_DEFINITIONS.add(definition);
-                Constants.LOG.info("[Addon] Queued block {} from {}", definition.id(), source.fileName());
-            }
-        }
-
-        Constants.LOG.info("[Addon] Parsed {} lucky block definition(s) from addon archives", PENDING_DEFINITIONS.size());
     }
 
     @SubscribeEvent
@@ -57,22 +43,27 @@ public final class NeoForgeAddonLoader {
     }
 
     private static void registerBlocks(RegisterEvent event) {
-        for (AddonLuckyBlockDefinition definition : PENDING_DEFINITIONS) {
-            ResourceLocation id = ResourceLocation.parse(definition.id());
-            AddonLuckyBlockDefinition.Properties properties = definition.propertiesOrDefault();
-            String eventPackGroupName = definition.eventPackGroupNameOrDefault(Constants.EVENT_PACK_GROUP_NAME);
+        Path addonsDir = FMLPaths.CONFIGDIR.get().resolve(Constants.ADDONS_PATH);
+        List<AddonSource> sources = AddonSource.forRegistration(addonsDir, ModBlocks.MY_LUCKY_BLOCK.getId());
+        pendingManifest = AddonManifest.create(sources);
+        for (AddonSource source : sources) {
+            for (AddonLuckyBlockDefinition definition : source.definitions()) {
+                ResourceLocation id = ResourceLocation.parse(definition.id());
+                AddonLuckyBlockDefinition.Properties properties = definition.propertiesOrDefault();
+                String eventPackGroupName = definition.eventPackGroupNameOrDefault(Constants.EVENT_PACK_GROUP_NAME);
 
-            event.register(Registries.BLOCK, id, () -> new LuckyBlock(
-                    BlockBehaviour.Properties.of()
-                            .mapColor(MapColor.COLOR_PINK)
-                            .strength(properties.strengthOrDefault())
-                            .explosionResistance(properties.explosionResistanceOrDefault()),
-                    eventPackGroupName
-            ));
+                event.register(Registries.BLOCK, id, () -> new NeoForgeLuckyBlock(
+                        BlockBehaviour.Properties.of()
+                                .mapColor(MapColor.COLOR_PINK)
+                                .strength(properties.strengthOrDefault())
+                                .explosionResistance(properties.explosionResistanceOrDefault()),
+                        eventPackGroupName
+                ));
 
-            Holder<Block> holder = BuiltInRegistries.BLOCK.getHolderOrThrow(ResourceKey.create(Registries.BLOCK, id));
-            REGISTERED_BLOCKS.put(definition, holder);
-            Constants.LOG.info("[Addon] Registered block {}", id);
+                Holder<Block> holder = BuiltInRegistries.BLOCK.getHolderOrThrow(ResourceKey.create(Registries.BLOCK, id));
+                REGISTERED_BLOCKS.put(definition, holder);
+                Constants.LOG.info("[Addon] Registered block {}", id);
+            }
         }
     }
 
@@ -81,12 +72,20 @@ public final class NeoForgeAddonLoader {
             AddonLuckyBlockDefinition def = entry.getKey();
             Holder<Block> blockHolder = entry.getValue();
             ResourceLocation id = ResourceLocation.parse(def.id());
+            if (BuiltInRegistries.ITEM.containsKey(id)) {
+                throw new IllegalStateException("[Addon] Item " + id + " conflicts with an already registered item");
+            }
             event.register(Registries.ITEM, id, () -> new LuckyBlockItem(blockHolder.value(), new Item.Properties()));
             Constants.LOG.info("[Addon] Registered item {}", id);
         }
+        manifest = pendingManifest;
     }
 
     public static List<Holder<Block>> getAddonBlocks() {
         return new ArrayList<>(REGISTERED_BLOCKS.values());
+    }
+
+    public static AddonManifest getManifest() {
+        return manifest;
     }
 }

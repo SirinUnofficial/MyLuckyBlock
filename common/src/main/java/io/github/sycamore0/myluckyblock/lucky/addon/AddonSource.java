@@ -3,6 +3,7 @@ package io.github.sycamore0.myluckyblock.lucky.addon;
 import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.config.AddonLimits;
 import io.github.sycamore0.myluckyblock.config.ConfigManager;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
 import java.io.*;
@@ -48,6 +49,23 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
             return List.of();
         }
         return CACHE.computeIfAbsent(addonsDir.toAbsolutePath().normalize(), AddonSource::scanUncached);
+    }
+
+    public static List<AddonSource> forRegistration(Path addonsDir, ResourceLocation builtInId) {
+        List<AddonSource> sources = new ArrayList<>();
+        for (AddonSource source : scan(addonsDir)) {
+            List<AddonLuckyBlockDefinition> definitions = new ArrayList<>();
+            for (AddonLuckyBlockDefinition definition : source.definitions()) {
+                ResourceLocation id = ResourceLocation.parse(definition.id());
+                if (id.equals(builtInId) || BuiltInRegistries.BLOCK.containsKey(id) || BuiltInRegistries.ITEM.containsKey(id)) {
+                    Constants.LOG.warn("[Addon] Block or item {} already registered or reserved, ignoring {}", id, source.fileName());
+                    continue;
+                }
+                definitions.add(definition);
+            }
+            sources.add(new AddonSource(source.path(), source.fileName(), source.rootPrefix(), source.hasPackMeta(), List.copyOf(definitions)));
+        }
+        return List.copyOf(sources);
     }
 
     private static List<AddonSource> scanUncached(Path addonsDir) {

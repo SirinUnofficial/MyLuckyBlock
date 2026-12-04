@@ -1,9 +1,8 @@
 package io.github.sycamore0.myluckyblock.lucky.addon;
 
-import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.config.AddonLimits;
-import io.github.sycamore0.myluckyblock.platform.Services;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -47,33 +46,31 @@ public record AddonManifest(int protocolVersion, List<Entry> entries) {
         entries = List.copyOf(entries);
     }
 
-    public static AddonManifest local() {
-        return create(AddonSource.scan(Services.PLATFORM.getConfigDir().resolve(Constants.ADDONS_PATH)));
-    }
-
     public static AddonManifest create(List<AddonSource> sources) {
-        List<Entry> entries = new ArrayList<>(Math.min(sources.size(), WIRE_MAX_ADDONS));
-        long budget = MAX_PACKET_BYTES;
+        List<Entry> entries = new ArrayList<>();
+        long size = VarInt.getByteSize(PROTOCOL_VERSION);
         for (AddonSource source : sources) {
+            if (!source.hasDefinitions()) continue;
+            if (entries.size() >= WIRE_MAX_ADDONS || source.definitions().size() > WIRE_MAX_BLOCK_IDS) {
+                throw new IllegalStateException("[Addon] Too many archives or block definitions for the addon manifest at " + source.fileName());
+            }
             String fileName = truncate(source.fileName());
-            List<String> ids = new ArrayList<>(Math.min(source.definitions().size(), WIRE_MAX_BLOCK_IDS));
+            List<String> ids = new ArrayList<>(source.definitions().size());
+            size += utf8Length(fileName) + VarInt.getByteSize(source.definitions().size());
             for (AddonLuckyBlockDefinition definition : source.definitions()) {
                 String id = definition.id();
                 if (id.length() > MAX_BLOCK_ID_CHARS) {
-                    Constants.LOG.warn("[Addon] {} defines a block id longer than {} characters, skipping it", fileName, MAX_BLOCK_ID_CHARS);
-                    continue;
+                    throw new IllegalStateException("[Addon] " + source.fileName() + " defines a block id longer than " + MAX_BLOCK_ID_CHARS + " characters");
                 }
                 ids.add(id);
+                size += utf8Length(id);
             }
-            long size = utf8Length(fileName) + utf8Length(ids);
-            if (size > budget) {
-                Constants.LOG.warn("[Addon] The addon manifest exceeds {} bytes, only the first {} archive(s) are sent", MAX_PACKET_BYTES, entries.size());
-                break;
+            if (size + VarInt.getByteSize(entries.size() + 1) > MAX_PACKET_BYTES) {
+                throw new IllegalStateException("[Addon] The addon manifest exceeds " + MAX_PACKET_BYTES + " bytes at " + source.fileName());
             }
-            budget -= size;
             entries.add(new Entry(fileName, ids));
         }
-        return new AddonManifest(PROTOCOL_VERSION, entries);
+        return entries.isEmpty() ? EMPTY : new AddonManifest(PROTOCOL_VERSION, entries);
     }
 
     private static String truncate(String value) {
@@ -81,14 +78,7 @@ public record AddonManifest(int protocolVersion, List<Entry> entries) {
     }
 
     private static long utf8Length(String value) {
-        return value.getBytes(StandardCharsets.UTF_8).length + 2L;
-    }
-
-    private static long utf8Length(List<String> values) {
-        long total = 5L;
-        for (String value : values) {
-            total += utf8Length(value);
-        }
-        return total;
+        int length = value.getBytes(StandardCharsets.UTF_8).length;
+        return length + VarInt.getByteSize(length);
     }
 }

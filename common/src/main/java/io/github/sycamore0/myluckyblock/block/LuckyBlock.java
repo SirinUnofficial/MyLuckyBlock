@@ -4,6 +4,7 @@ import io.github.sycamore0.myluckyblock.CommonClass;
 import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.event.LuckyBlockTrigger;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -49,8 +50,8 @@ public class LuckyBlock extends Block implements EntityBlock {
 
     @Override
     protected void neighborChanged(@NotNull BlockState blockState, Level level, @NotNull BlockPos blockPos, @NotNull Block sourceBlock, @NotNull BlockPos sourceBlockPos, boolean notify) {
-        if (!level.isClientSide && level.hasNeighborSignal(blockPos)) {
-            LuckyBlockTrigger.breakLuckyBlock(level, null, blockPos, blockState);
+        if (level instanceof ServerLevel serverLevel && level.hasNeighborSignal(blockPos)) {
+            LuckyBlockTrigger.onRedstoneSignal(serverLevel, blockPos, this);
         }
     }
 }

@@ -1,7 +1,6 @@
 package io.github.sycamore0.myluckyblock.lucky.addon;
 
 import io.github.sycamore0.myluckyblock.Constants;
-import io.github.sycamore0.myluckyblock.config.ConfigManager;
 import io.github.sycamore0.myluckyblock.network.AddonManifestPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -16,21 +15,11 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = Constants.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class NeoForgeAddonHandshake {
-    private static volatile AddonManifest cachedManifest;
-
     private NeoForgeAddonHandshake() {
     }
 
     public static AddonManifest serverManifest() {
-        if (!ConfigManager.get().enableAddons) {
-            return AddonManifest.EMPTY;
-        }
-        AddonManifest manifest = cachedManifest;
-        if (manifest == null) {
-            manifest = AddonManifest.local();
-            cachedManifest = manifest;
-        }
-        return manifest;
+        return NeoForgeAddonLoader.getManifest();
     }
 
     @SubscribeEvent
@@ -51,6 +40,5 @@ public final class NeoForgeAddonHandshake {
 
     public static void onServerStarted(ServerStartedEvent event) {
         AddonSource.invalidate();
-        cachedManifest = null;
     }
 }
