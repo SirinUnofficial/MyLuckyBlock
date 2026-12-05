@@ -16,7 +16,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/reward",
+                            "loot_table_id": "minecraft:chests/trial_chambers/reward",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -30,7 +30,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/reward_common",
+                            "loot_table_id": "minecraft:chests/trial_chambers/reward_common",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -44,7 +44,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/reward_rare",
+                            "loot_table_id": "minecraft:chests/trial_chambers/reward_rare",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -58,7 +58,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/reward_unique",
+                            "loot_table_id": "minecraft:chests/trial_chambers/reward_unique",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -72,7 +72,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/reward_ominous",
+                            "loot_table_id": "minecraft:chests/trial_chambers/reward_ominous",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -86,7 +86,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/reward_ominous_common",
+                            "loot_table_id": "minecraft:chests/trial_chambers/reward_ominous_common",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -100,7 +100,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/reward_ominous_rare",
+                            "loot_table_id": "minecraft:chests/trial_chambers/reward_ominous_rare",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -114,7 +114,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/reward_ominous_unique",
+                            "loot_table_id": "minecraft:chests/trial_chambers/reward_ominous_unique",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -128,7 +128,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/supply",
+                            "loot_table_id": "minecraft:chests/trial_chambers/supply",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -142,7 +142,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/corridor",
+                            "loot_table_id": "minecraft:chests/trial_chambers/corridor",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -156,7 +156,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/intersection",
+                            "loot_table_id": "minecraft:chests/trial_chambers/intersection",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -170,7 +170,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/intersection_barrel",
+                            "loot_table_id": "minecraft:chests/trial_chambers/intersection_barrel",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -184,7 +184,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/trial_chambers/entrance",
+                            "loot_table_id": "minecraft:chests/trial_chambers/entrance",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -198,7 +198,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/spawn_bonus_chest",
+                            "loot_table_id": "minecraft:chests/spawn_bonus_chest",
                             "chest_id": "minecraft:chest"
                         }
                     ]

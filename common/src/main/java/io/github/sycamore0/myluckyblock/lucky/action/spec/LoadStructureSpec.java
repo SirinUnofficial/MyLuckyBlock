@@ -7,8 +7,8 @@ public class LoadStructureSpec {
     @SerializedName("id")
     protected String id;
 
-    @SerializedName("mod_id")
-    protected String modId = Constants.MOD_ID;
+    @SerializedName("namespace")
+    protected String namespace = Constants.MOD_ID;
 
     @SerializedName("pos")
     protected PositionSpec pos = new PositionSpec();
@@ -21,8 +21,7 @@ public class LoadStructureSpec {
         return pos == null ? PositionSpec.DEFAULT : pos;
     }
 
-    public String getModId() {
-        return modId == null ? Constants.MOD_ID : modId;
+    public String getNamespace() {
+        return namespace == null ? Constants.MOD_ID : namespace;
     }
-
 }

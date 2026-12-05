@@ -27,8 +27,8 @@ import java.util.Map;
 @EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public final class NeoForgeAddonLoader {
     private static final Map<AddonLuckyBlockDefinition, Holder<Block>> REGISTERED_BLOCKS = new LinkedHashMap<>();
-    private static AddonManifest pendingManifest = AddonManifest.EMPTY;
-    private static AddonManifest manifest = AddonManifest.EMPTY;
+    private static AddonManifest plannedManifest = AddonManifest.EMPTY;
+    private static AddonManifest registeredManifest = AddonManifest.EMPTY;
 
     private NeoForgeAddonLoader() {
     }
@@ -45,7 +45,7 @@ public final class NeoForgeAddonLoader {
     private static void registerBlocks(RegisterEvent event) {
         Path addonsDir = FMLPaths.CONFIGDIR.get().resolve(Constants.ADDONS_PATH);
         List<AddonSource> sources = AddonSource.forRegistration(addonsDir, ModBlocks.MY_LUCKY_BLOCK.getId());
-        pendingManifest = AddonManifest.create(sources);
+        plannedManifest = AddonManifest.create(sources);
         for (AddonSource source : sources) {
             for (AddonLuckyBlockDefinition definition : source.definitions()) {
                 ResourceLocation id = ResourceLocation.parse(definition.id());
@@ -78,7 +78,7 @@ public final class NeoForgeAddonLoader {
             event.register(Registries.ITEM, id, () -> new LuckyBlockItem(blockHolder.value(), new Item.Properties()));
             Constants.LOG.info("[Addon] Registered item {}", id);
         }
-        manifest = pendingManifest;
+        registeredManifest = plannedManifest;
     }
 
     public static List<Holder<Block>> getAddonBlocks() {
@@ -86,6 +86,6 @@ public final class NeoForgeAddonLoader {
     }
 
     public static AddonManifest getManifest() {
-        return manifest;
+        return registeredManifest;
     }
 }

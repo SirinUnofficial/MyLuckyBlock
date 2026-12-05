@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class LuckyBlock extends Block implements EntityBlock {
     private String eventPackGroupName = Constants.EVENT_PACK_GROUP_NAME;
-    private boolean includeBuiltin = false;
+    private boolean includeDefaultEventGroup = false;
 
     public LuckyBlock(BlockBehaviour.Properties settings) {
         super(settings);
@@ -28,10 +28,10 @@ public class LuckyBlock extends Block implements EntityBlock {
         CommonClass.addEventPackGroup(eventPackGroupName);
     }
 
-    public LuckyBlock(BlockBehaviour.Properties settings, String eventPackGroupName, boolean includeBuiltIn) {
+    public LuckyBlock(BlockBehaviour.Properties settings, String eventPackGroupName, boolean includeDefaultEventGroup) {
         super(settings);
         this.eventPackGroupName = eventPackGroupName;
-        this.includeBuiltin = includeBuiltIn;
+        this.includeDefaultEventGroup = includeDefaultEventGroup;
         CommonClass.addEventPackGroup(eventPackGroupName);
     }
 
@@ -39,8 +39,8 @@ public class LuckyBlock extends Block implements EntityBlock {
         return eventPackGroupName;
     }
 
-    public boolean isIncludeBuiltIn() {
-        return includeBuiltin;
+    public boolean includesDefaultEventGroup() {
+        return includeDefaultEventGroup;
     }
 
     @Override

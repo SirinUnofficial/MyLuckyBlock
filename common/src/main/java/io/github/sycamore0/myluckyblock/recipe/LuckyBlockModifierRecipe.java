@@ -17,7 +17,7 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public record LuckyBlockModifierRecipe(Ingredient modifier, int delta) implements CraftingRecipe {
+public record LuckyBlockModifierRecipe(Ingredient modifier, int luckDelta) implements CraftingRecipe {
     @Override
     public boolean matches(@NotNull CraftingInput input, @NotNull Level level) {
         boolean hasLuckyBlock = false;
@@ -52,7 +52,7 @@ public record LuckyBlockModifierRecipe(Ingredient modifier, int delta) implement
         if (luckyStack.isEmpty()) return ItemStack.EMPTY;
 
         LuckyBlockData oldData = LuckyBlockData.fromItemStack(luckyStack);
-        int newValue = Mth.clamp(oldData.luckyValue() + delta, LuckyBlockData.MIN_LUCKY_VALUE, LuckyBlockData.MAX_LUCKY_VALUE);
+        int newValue = Mth.clamp(oldData.luckyValue() + luckDelta, LuckyBlockData.MIN_LUCKY_VALUE, LuckyBlockData.MAX_LUCKY_VALUE);
 
         ItemStack result = new ItemStack(ModBlocksCommon.luckyBlock().asItem());
         LuckyBlockData newData = new LuckyBlockData(newValue, oldData.isLimitedOutcomes(), oldData.outcomes());
@@ -99,13 +99,13 @@ public record LuckyBlockModifierRecipe(Ingredient modifier, int delta) implement
         public static final MapCodec<LuckyBlockModifierRecipe> CODEC =
                 RecordCodecBuilder.mapCodec(inst -> inst.group(
                         Ingredient.CODEC_NONEMPTY.fieldOf("modifier").forGetter(LuckyBlockModifierRecipe::modifier),
-                        Codec.INT.fieldOf("delta").forGetter(LuckyBlockModifierRecipe::delta)
+                        Codec.INT.fieldOf("delta").forGetter(LuckyBlockModifierRecipe::luckDelta)
                 ).apply(inst, LuckyBlockModifierRecipe::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, LuckyBlockModifierRecipe> STREAM_CODEC =
                 StreamCodec.composite(
                         Ingredient.CONTENTS_STREAM_CODEC, LuckyBlockModifierRecipe::modifier,
-                        ByteBufCodecs.VAR_INT, LuckyBlockModifierRecipe::delta,
+                        ByteBufCodecs.VAR_INT, LuckyBlockModifierRecipe::luckDelta,
                         LuckyBlockModifierRecipe::new
                 );
 

@@ -5,8 +5,8 @@ import com.google.gson.annotations.SerializedName;
 import java.util.Locale;
 
 public class PlaySoundSpec {
-    private static final String DEFAULT_TARGET = "player";
-    private static final String DEFAULT_SOURCE = "blocks";
+    private static final String DEFAULT_PLAYBACK_TARGET = "player";
+    private static final String DEFAULT_SOUND_CATEGORY = "blocks";
 
     @SerializedName("id")
     protected String id;
@@ -20,11 +20,11 @@ public class PlaySoundSpec {
     @SerializedName("pitch")
     protected float pitch = 1.0f;
 
-    @SerializedName("target")
-    protected String target = DEFAULT_TARGET;
+    @SerializedName("playback_target")
+    protected String playbackTarget = DEFAULT_PLAYBACK_TARGET;
 
-    @SerializedName("source")
-    protected String source = DEFAULT_SOURCE;
+    @SerializedName("sound_category")
+    protected String soundCategory = DEFAULT_SOUND_CATEGORY;
 
     public String getId() {
         return id;
@@ -42,11 +42,11 @@ public class PlaySoundSpec {
         return pos == null ? PositionSpec.DEFAULT : pos;
     }
 
-    public String getTarget() {
-        return target == null ? DEFAULT_TARGET : target.trim().toLowerCase(Locale.ROOT);
+    public String getPlaybackTarget() {
+        return playbackTarget == null ? DEFAULT_PLAYBACK_TARGET : playbackTarget.trim().toLowerCase(Locale.ROOT);
     }
 
-    public String getSource() {
-        return source == null ? DEFAULT_SOURCE : source;
+    public String getSoundCategory() {
+        return soundCategory == null ? DEFAULT_SOUND_CATEGORY : soundCategory;
     }
 }

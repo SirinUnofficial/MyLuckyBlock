@@ -61,9 +61,9 @@ public class LuckyBlockTrigger {
         }
 
         String eventPackGroupName = luckyBlock.getEventPackGroupName();
-        boolean includeBuiltIn = luckyBlock.isIncludeBuiltIn();
-        if (!eventManager.isLoaded(eventPackGroupName, includeBuiltIn)) {
-            eventManager.loadEvents(eventPackGroupName, includeBuiltIn);
+        boolean includeDefaultEventGroup = luckyBlock.includesDefaultEventGroup();
+        if (!eventManager.isLoaded(eventPackGroupName, includeDefaultEventGroup)) {
+            eventManager.loadEvents(eventPackGroupName, includeDefaultEventGroup);
         }
 
         EventDefinition event = selectEvent(eventManager, eventPackGroupName, data);

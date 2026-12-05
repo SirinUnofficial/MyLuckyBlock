@@ -3,8 +3,8 @@ package io.github.sycamore0.myluckyblock.lucky.action.spec;
 import com.google.gson.annotations.SerializedName;
 
 public class PlaceChestSpec {
-    @SerializedName("id")
-    protected String id = "empty";
+    @SerializedName("loot_table_id")
+    protected String lootTableId = "empty";
 
     @SerializedName("seed")
     protected long seed = 0L;
@@ -15,8 +15,8 @@ public class PlaceChestSpec {
     @SerializedName("pos")
     protected PositionSpec pos = new PositionSpec();
 
-    public String getId() {
-        return id == null ? "empty" : id;
+    public String getLootTableId() {
+        return lootTableId == null ? "empty" : lootTableId;
     }
 
     public PositionSpec getPos() {

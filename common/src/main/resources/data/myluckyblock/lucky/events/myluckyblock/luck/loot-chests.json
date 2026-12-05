@@ -10,7 +10,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/end_city_treasure",
+                            "loot_table_id": "minecraft:chests/end_city_treasure",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -24,7 +24,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/simple_dungeon",
+                            "loot_table_id": "minecraft:chests/simple_dungeon",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -38,7 +38,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/abandoned_mineshaft",
+                            "loot_table_id": "minecraft:chests/abandoned_mineshaft",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -52,7 +52,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/nether_bridge",
+                            "loot_table_id": "minecraft:chests/nether_bridge",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -66,7 +66,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/stronghold_library",
+                            "loot_table_id": "minecraft:chests/stronghold_library",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -80,7 +80,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/stronghold_crossing",
+                            "loot_table_id": "minecraft:chests/stronghold_crossing",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -94,7 +94,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/stronghold_corridor",
+                            "loot_table_id": "minecraft:chests/stronghold_corridor",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -108,7 +108,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/desert_pyramid",
+                            "loot_table_id": "minecraft:chests/desert_pyramid",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -122,7 +122,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/jungle_temple",
+                            "loot_table_id": "minecraft:chests/jungle_temple",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -136,7 +136,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/jungle_temple_dispenser",
+                            "loot_table_id": "minecraft:chests/jungle_temple_dispenser",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -150,7 +150,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/igloo_chest",
+                            "loot_table_id": "minecraft:chests/igloo_chest",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -164,7 +164,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/woodland_mansion",
+                            "loot_table_id": "minecraft:chests/woodland_mansion",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -178,7 +178,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/underwater_ruin_small",
+                            "loot_table_id": "minecraft:chests/underwater_ruin_small",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -192,7 +192,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/underwater_ruin_big",
+                            "loot_table_id": "minecraft:chests/underwater_ruin_big",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -206,7 +206,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/buried_treasure",
+                            "loot_table_id": "minecraft:chests/buried_treasure",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -220,7 +220,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/shipwreck_map",
+                            "loot_table_id": "minecraft:chests/shipwreck_map",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -234,7 +234,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/shipwreck_supply",
+                            "loot_table_id": "minecraft:chests/shipwreck_supply",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -248,7 +248,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/shipwreck_treasure",
+                            "loot_table_id": "minecraft:chests/shipwreck_treasure",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -262,7 +262,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/pillager_outpost",
+                            "loot_table_id": "minecraft:chests/pillager_outpost",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -276,7 +276,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/bastion_treasure",
+                            "loot_table_id": "minecraft:chests/bastion_treasure",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -290,7 +290,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/bastion_other",
+                            "loot_table_id": "minecraft:chests/bastion_other",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -304,7 +304,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/bastion_bridge",
+                            "loot_table_id": "minecraft:chests/bastion_bridge",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -318,7 +318,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/bastion_hoglin_stable",
+                            "loot_table_id": "minecraft:chests/bastion_hoglin_stable",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -332,7 +332,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/ancient_city",
+                            "loot_table_id": "minecraft:chests/ancient_city",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -346,7 +346,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/ancient_city_ice_box",
+                            "loot_table_id": "minecraft:chests/ancient_city_ice_box",
                             "chest_id": "minecraft:chest"
                         }
                     ]
@@ -360,7 +360,7 @@
                     "action": "place_chests",
                     "spec": [
                         {
-                            "id": "minecraft:chests/ruined_portal",
+                            "loot_table_id": "minecraft:chests/ruined_portal",
                             "chest_id": "minecraft:chest"
                         }
                     ]

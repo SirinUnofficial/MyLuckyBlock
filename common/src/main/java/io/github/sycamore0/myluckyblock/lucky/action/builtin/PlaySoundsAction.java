@@ -38,8 +38,8 @@ public final class PlaySoundsAction implements LuckyAction {
             if (key == null || !BuiltInRegistries.SOUND_EVENT.containsKey(key)) {
                 Constants.LOG.warn("Unknown sound id '{}' in 'play_sounds'.", soundId);
             }
-            if (!TARGET_PLAYER.equals(spec.getTarget()) && !TARGET_WORLD.equals(spec.getTarget())) {
-                Constants.LOG.warn("Unknown 'play_sounds' target '{}'.", spec.getTarget());
+            if (!TARGET_PLAYER.equals(spec.getPlaybackTarget()) && !TARGET_WORLD.equals(spec.getPlaybackTarget())) {
+                Constants.LOG.warn("Unknown 'play_sounds' playback_target '{}'.", spec.getPlaybackTarget());
             }
         }
     }
@@ -58,19 +58,19 @@ public final class PlaySoundsAction implements LuckyAction {
         }
         SoundEvent soundEvent = BuiltInRegistries.SOUND_EVENT.get(key);
 
-        SoundSource source = parseSource(spec.getSource());
+        SoundSource soundCategory = parseSoundCategory(spec.getSoundCategory());
         ServerLevel serverLevel = context.serverLevel();
         Vec3 pos = spec.getPos().isDefault() ? null : context.resolve(spec.getPos());
-        String target = spec.getTarget();
+        String playbackTarget = spec.getPlaybackTarget();
 
-        if (TARGET_WORLD.equals(target)) {
+        if (TARGET_WORLD.equals(playbackTarget)) {
             Vec3 at = pos == null ? PosHelper.parseBlockPos(context.pos()) : pos;
-            serverLevel.playSound(null, at.x, at.y, at.z, soundEvent, source, spec.getVolume(), spec.getPitch());
+            serverLevel.playSound(null, at.x, at.y, at.z, soundEvent, soundCategory, spec.getVolume(), spec.getPitch());
             return;
         }
 
-        if (!TARGET_PLAYER.equals(target)) {
-            Constants.LOG.warn("Unknown 'play_sounds' target '{}', using '{}'.", target, TARGET_PLAYER);
+        if (!TARGET_PLAYER.equals(playbackTarget)) {
+            Constants.LOG.warn("Unknown 'play_sounds' playback_target '{}', using '{}'.", playbackTarget, TARGET_PLAYER);
         }
 
         Player player = context.player();
@@ -80,19 +80,19 @@ public final class PlaySoundsAction implements LuckyAction {
         }
 
         if (pos == null) {
-            player.playNotifySound(soundEvent, source, spec.getVolume(), spec.getPitch());
+            player.playNotifySound(soundEvent, soundCategory, spec.getVolume(), spec.getPitch());
             return;
         }
 
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.connection.send(new ClientboundSoundPacket(
                     BuiltInRegistries.SOUND_EVENT.wrapAsHolder(soundEvent),
-                    source, pos.x, pos.y, pos.z,
+                    soundCategory, pos.x, pos.y, pos.z,
                     spec.getVolume(), spec.getPitch(), serverLevel.getRandom().nextLong()));
         }
     }
 
-    private static SoundSource parseSource(String name) {
+    private static SoundSource parseSoundCategory(String name) {
         String normalized = name.trim().toUpperCase(Locale.ROOT);
         for (String candidate : new String[]{normalized, normalized + "S", normalized.endsWith("S") ? normalized.substring(0, normalized.length() - 1) : normalized}) {
             try {
@@ -100,7 +100,7 @@ public final class PlaySoundsAction implements LuckyAction {
             } catch (IllegalArgumentException ignored) {
             }
         }
-        Constants.LOG.warn("Unknown sound source '{}', using BLOCKS.", name);
+        Constants.LOG.warn("Unknown sound_category '{}', using BLOCKS.", name);
         return SoundSource.BLOCKS;
     }
 }

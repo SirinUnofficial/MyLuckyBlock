@@ -15,17 +15,17 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class LuckyEventDispatcher {
-    public static void executeLuckyFunction(ServerLevel serverLevel, @Nullable Player player, BlockPos blockPos, EventDefinition function) {
+    public static void executeLuckyFunction(ServerLevel serverLevel, @Nullable Player player, BlockPos blockPos, EventDefinition event) {
         ActionContext context = new ActionContext(serverLevel, player, blockPos);
         try {
-            runSteps(context, function);
+            runSteps(context, event);
         } catch (Exception e) {
-            Constants.LOG.error("Event {} execution aborted due to fatal error {}", function.getEventId(), e);
+            Constants.LOG.error("Event {} execution aborted due to fatal error {}", event.getEventId(), e);
         }
     }
 
-    private static void runSteps(ActionContext context, EventDefinition function) {
-        List<JsonObject> steps = function.getSteps();
+    private static void runSteps(ActionContext context, EventDefinition event) {
+        List<JsonObject> steps = event.getSteps();
         if (steps.isEmpty()) {
             return;
         }
@@ -35,21 +35,21 @@ public class LuckyEventDispatcher {
 
             JsonElement actionElement = step.get("action");
             if (actionElement == null || !actionElement.isJsonPrimitive()) {
-                Constants.LOG.warn("Event {} step #{} has no 'action', skipping", function.getEventId(), i + 1);
+                Constants.LOG.warn("Event {} step #{} has no 'action', skipping", event.getEventId(), i + 1);
                 continue;
             }
 
             String actionType = actionElement.getAsString();
             LuckyAction luckyAction = LuckyActions.get(actionType);
             if (luckyAction == null) {
-                Constants.LOG.warn("Event {} step #{} uses unknown action '{}', skipping", function.getEventId(), i + 1, actionType);
+                Constants.LOG.warn("Event {} step #{} uses unknown action '{}', skipping", event.getEventId(), i + 1, actionType);
                 continue;
             }
 
             try {
                 luckyAction.execute(context, step);
             } catch (Exception e) {
-                Constants.LOG.error("Event {} step #{} ('{}') failed: {}", function.getEventId(), i + 1, actionType, e.toString());
+                Constants.LOG.error("Event {} step #{} ('{}') failed: {}", event.getEventId(), i + 1, actionType, e.toString());
             }
         }
     }

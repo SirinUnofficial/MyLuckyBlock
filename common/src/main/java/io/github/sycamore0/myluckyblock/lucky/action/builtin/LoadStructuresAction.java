@@ -22,16 +22,16 @@ public final class LoadStructuresAction implements LuckyAction {
     @Override
     public void execute(ActionContext context, JsonObject step) {
         for (LoadStructureSpec structure : LuckyActions.spec(step, LoadStructureSpec.class)) {
-            loadStructure(context.serverLevel(), PosHelper.parseVec3d(context.resolve(structure.getPos())), structure.getModId(), structure.getId());
+            loadStructure(context.serverLevel(), PosHelper.parseVec3d(context.resolve(structure.getPos())), structure.getNamespace(), structure.getId());
         }
     }
 
-    private static void loadStructure(ServerLevel serverLevel, BlockPos pos, String modId, String structureName) {
+    private static void loadStructure(ServerLevel serverLevel, BlockPos pos, String namespace, String structureName) {
         StructureTemplateManager manager = serverLevel.getStructureManager();
-        ResourceLocation structureId = structureName.indexOf(':') >= 0 ? ResourceLocation.tryParse(structureName) : ResourceLocation.tryBuild(modId, structureName);
+        ResourceLocation structureId = structureName.indexOf(':') >= 0 ? ResourceLocation.tryParse(structureName) : ResourceLocation.tryBuild(namespace, structureName);
 
         if (structureId == null) {
-            Constants.LOG.error("Invalid structure id '{}' (mod_id '{}'), skipping", structureName, modId);
+            Constants.LOG.error("Invalid structure id '{}' (namespace '{}'), skipping", structureName, namespace);
             return;
         }
 

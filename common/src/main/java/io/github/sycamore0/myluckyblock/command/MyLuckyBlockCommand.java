@@ -49,21 +49,21 @@ public class MyLuckyBlockCommand {
                                 .requires(src -> src.hasPermission(2))
                                 .then(Commands.argument("fullEventPackId", StringArgumentType.string())
                                         .suggests((ctx, builder) -> {
-                                            LuckyEventDataManager m = LuckyBlockTrigger.manager;
-                                            if (m == null) return builder.buildFuture();
-                                            m.ensureAllGroupsLoaded();
-                                            for (String packId : m.getAllPackKeys()) {
+                                            LuckyEventDataManager eventManager = LuckyBlockTrigger.manager;
+                                            if (eventManager == null) return builder.buildFuture();
+                                            eventManager.ensureAllGroupsLoaded();
+                                            for (String packId : eventManager.getAllPackKeys()) {
                                                 builder.suggest(StringHelper.quote(packId));
                                             }
                                             return builder.buildFuture();
                                         })
                                         .then(Commands.argument("eventId", IntegerArgumentType.integer(1))
                                                 .suggests((ctx, builder) -> {
-                                                    LuckyEventDataManager m = LuckyBlockTrigger.manager;
-                                                    if (m == null) return builder.buildFuture();
-                                                    m.ensureAllGroupsLoaded();
-                                                    String fullId = StringArgumentType.getString(ctx, "fullEventPackId");
-                                                    for (int id : m.getEventIdsByFullId(fullId)) {
+                                                    LuckyEventDataManager eventManager = LuckyBlockTrigger.manager;
+                                                    if (eventManager == null) return builder.buildFuture();
+                                                    eventManager.ensureAllGroupsLoaded();
+                                                    String eventPackKey = StringArgumentType.getString(ctx, "fullEventPackId");
+                                                    for (int id : eventManager.getEventIdsByFullId(eventPackKey)) {
                                                         builder.suggest(id);
                                                     }
                                                     return builder.buildFuture();
