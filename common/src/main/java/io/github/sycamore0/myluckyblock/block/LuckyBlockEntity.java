@@ -3,7 +3,6 @@ package io.github.sycamore0.myluckyblock.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,10 +42,14 @@ public class LuckyBlockEntity extends BlockEntity {
     }
 
     public void applyData(LuckyBlockData luckyBlockData) {
-        this.luckyValue = Mth.clamp(luckyBlockData.luckyValue(), LuckyBlockData.MIN_LUCKY_VALUE, LuckyBlockData.MAX_LUCKY_VALUE);
+        this.luckyValue = effectiveLuckyValue(luckyBlockData.luckyValue());
         this.limitedOutcomes = luckyBlockData.isLimitedOutcomes();
-        this.outcomes = luckyBlockData.outcomes() == null ? List.of() : List.copyOf(luckyBlockData.outcomes());
+        this.outcomes = luckyBlockData.limitedOutcomes() == null ? List.of() : List.copyOf(luckyBlockData.limitedOutcomes());
         setChanged();
+    }
+
+    private int effectiveLuckyValue(int value) {
+        return getBlockState().getBlock() instanceof LuckyBlock luckyBlock ? luckyBlock.effectiveLuckyValue(value) : value;
     }
 
     public LuckyBlockData toData() {
@@ -65,8 +68,8 @@ public class LuckyBlockEntity extends BlockEntity {
     protected void loadAdditional(@NotNull CompoundTag nbt, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(nbt, registries);
         LuckyBlockData luckyBlockData = LuckyBlockData.fromTag(nbt);
-        this.luckyValue = luckyBlockData.luckyValue();
+        this.luckyValue = effectiveLuckyValue(luckyBlockData.luckyValue());
         this.limitedOutcomes = luckyBlockData.isLimitedOutcomes();
-        this.outcomes = luckyBlockData.outcomes();
+        this.outcomes = luckyBlockData.limitedOutcomes();
     }
 }

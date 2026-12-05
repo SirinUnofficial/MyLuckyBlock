@@ -8,6 +8,7 @@ public class ModConfig {
 
     public boolean enableCreativeTrigger = true;
     public boolean enableRedstoneTrigger = true;
+    public boolean showTooltipProbabilities = false;
     public boolean enableDebugCommand = false;
     public boolean silenceMinecraftVersionSkipWarnings = true;
     public boolean autoDisableLuckyBlockWorldgen = false;

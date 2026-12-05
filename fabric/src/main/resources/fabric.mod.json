@@ -24,6 +24,9 @@
         ],
         "modmenu": [
             "io.github.sycamore0.myluckyblock.client.ModMenuIntegration"
+        ],
+        "jei_mod_plugin": [
+            "io.github.sycamore0.myluckyblock.compat.jei.LuckyBlockJeiPlugin"
         ]
     },
     "mixins": [

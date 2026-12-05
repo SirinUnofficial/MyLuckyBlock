@@ -1,7 +1,9 @@
 package io.github.sycamore0.myluckyblock.item;
 
+import io.github.sycamore0.myluckyblock.block.LuckyBlock;
 import io.github.sycamore0.myluckyblock.block.LuckyBlockData;
 import io.github.sycamore0.myluckyblock.block.LuckyBlockEntity;
+import io.github.sycamore0.myluckyblock.config.ConfigManager;
 import io.github.sycamore0.myluckyblock.lucky.addon.AddonClientState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
@@ -49,26 +51,35 @@ public class LuckyBlockItem extends BlockItem {
         }
 
         LuckyBlockData data = LuckyBlockData.fromItemStack(itemStack);
-        LuckyBlockData.EventProbabilities p = LuckyBlockData.probabilitiesFor(data.luckyValue());
+        boolean showLuckyValue = !(getBlock() instanceof LuckyBlock luckyBlock) || luckyBlock.allowsLuckyValue();
+        boolean showProbabilities = showLuckyValue && ConfigManager.get().showTooltipProbabilities;
+        boolean hasLimitedOutcomes = data.isLimitedOutcomes() && !data.limitedOutcomes().isEmpty();
 
-        ChatFormatting valueColor = data.luckyValue() > 0 ? ChatFormatting.GREEN : data.luckyValue() < 0 ? ChatFormatting.RED : ChatFormatting.GRAY;
-        tooltip.add(Component.translatable("tooltip.myluckyblock.lucky_value", Component.literal(Integer.toString(data.luckyValue())).withStyle(valueColor)).withStyle(ChatFormatting.GRAY));
+        if (showLuckyValue) {
+            int luckyValue = data.luckyValue();
+            ChatFormatting valueColor = luckyValue > 0 ? ChatFormatting.GREEN : luckyValue < 0 ? ChatFormatting.RED : ChatFormatting.GRAY;
+            tooltip.add(Component.translatable("tooltip.myluckyblock.lucky_value", Component.literal(Integer.toString(luckyValue)).withStyle(valueColor)).withStyle(ChatFormatting.GRAY));
+        }
 
-        if (Screen.hasShiftDown()) {
-            tooltip.add(Component.translatable("tooltip.myluckyblock.prob.common", Component.literal(p.common() + "%").withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
-            tooltip.add(Component.translatable("tooltip.myluckyblock.prob.lucky", Component.literal(p.lucky() + "%").withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.GRAY));
-            tooltip.add(Component.translatable("tooltip.myluckyblock.prob.unlucky", Component.literal(p.unlucky() + "%").withStyle(ChatFormatting.RED)).withStyle(ChatFormatting.GRAY));
-            tooltip.add(Component.translatable("tooltip.myluckyblock.prob.ultra_lucky", Component.literal(p.ultraLucky() + "%").withStyle(ChatFormatting.LIGHT_PURPLE)).withStyle(ChatFormatting.GRAY));
-            tooltip.add(Component.translatable("tooltip.myluckyblock.prob.ultra_unlucky", Component.literal(p.ultraUnlucky() + "%").withStyle(ChatFormatting.DARK_RED)).withStyle(ChatFormatting.GRAY));
+        if ((showProbabilities || hasLimitedOutcomes) && Screen.hasShiftDown()) {
+            if (showProbabilities) {
+                LuckyBlockData.EventProbabilities p = LuckyBlockData.probabilitiesFor(data.luckyValue());
+                tooltip.add(Component.translatable("tooltip.myluckyblock.prob.common", Component.literal(p.common() + "%").withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("tooltip.myluckyblock.prob.lucky", Component.literal(p.lucky() + "%").withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("tooltip.myluckyblock.prob.unlucky", Component.literal(p.unlucky() + "%").withStyle(ChatFormatting.RED)).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("tooltip.myluckyblock.prob.ultra_lucky", Component.literal(p.ultraLucky() + "%").withStyle(ChatFormatting.LIGHT_PURPLE)).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("tooltip.myluckyblock.prob.ultra_unlucky", Component.literal(p.ultraUnlucky() + "%").withStyle(ChatFormatting.DARK_RED)).withStyle(ChatFormatting.GRAY));
+            }
 
-            if (data.isLimitedOutcomes() && !data.outcomes().isEmpty()) {
+            if (hasLimitedOutcomes) {
                 tooltip.add(Component.translatable("tooltip.myluckyblock.limited_outcomes").withStyle(ChatFormatting.GOLD));
-                for (String outcome : data.outcomes()) {
+                for (String outcome : data.limitedOutcomes()) {
                     tooltip.add(Component.literal(" - " + outcome).withStyle(ChatFormatting.DARK_GRAY));
                 }
             }
-        } else {
-            tooltip.add(Component.translatable("tooltip.myluckyblock.hold_shift").withStyle(ChatFormatting.DARK_GRAY));
+        } else if (showProbabilities || hasLimitedOutcomes) {
+            String key = showProbabilities ? "tooltip.myluckyblock.hold_shift" : "tooltip.myluckyblock.hold_shift_limited_outcomes";
+            tooltip.add(Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 }

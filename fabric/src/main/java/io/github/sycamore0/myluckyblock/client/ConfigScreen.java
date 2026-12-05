@@ -39,6 +39,13 @@ public final class ConfigScreen {
                 .build());
 
         general.addEntry(entry
+                .startBooleanToggle(Component.translatable("config.myluckyblock.show_tooltip_probabilities"), config.showTooltipProbabilities)
+                .setDefaultValue(false)
+                .setTooltip(tooltip("config.myluckyblock.show_tooltip_probabilities.tooltip", "showTooltipProbabilities"))
+                .setSaveConsumer(v -> config.showTooltipProbabilities = v)
+                .build());
+
+        general.addEntry(entry
                 .startBooleanToggle(Component.translatable("config.myluckyblock.enable_debug_command"), config.enableDebugCommand)
                 .setDefaultValue(false)
                 .setTooltip(tooltip("config.myluckyblock.enable_debug_command.tooltip", "enableDebugCommand"))

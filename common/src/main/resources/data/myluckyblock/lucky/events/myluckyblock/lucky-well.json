@@ -16,7 +16,7 @@
                                     "id": "myluckyblock:my_lucky_block",
                                     "tag": {
                                         "is_limited_outcomes": true,
-                                        "outcomes": [
+                                        "limited_outcomes": [
                                             "myluckywell:outcomes#1",
                                             "myluckywell:outcomes#2"
                                         ]

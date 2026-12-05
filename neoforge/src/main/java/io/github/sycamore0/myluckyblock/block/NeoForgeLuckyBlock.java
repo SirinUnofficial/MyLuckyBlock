@@ -19,6 +19,10 @@ public class NeoForgeLuckyBlock extends LuckyBlock {
         super(settings, eventPackGroupName);
     }
 
+    public NeoForgeLuckyBlock(Properties settings, String eventPackGroupName, boolean supportsLuckModifiers, boolean allowsLuckyValue) {
+        super(settings, eventPackGroupName, false, supportsLuckModifiers, allowsLuckyValue);
+    }
+
     @Override
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
         if (!(level instanceof ServerLevel serverLevel)) {

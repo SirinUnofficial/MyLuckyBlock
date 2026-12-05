@@ -16,20 +16,20 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public record LuckyBlockData(int luckyValue, boolean isLimitedOutcomes, List<String> outcomes) {
+public record LuckyBlockData(int luckyValue, boolean isLimitedOutcomes, List<String> limitedOutcomes) {
     public static final int MIN_LUCKY_VALUE = -100;
     public static final int MAX_LUCKY_VALUE = 100;
 
     private static final String NBT_LUCKY_VALUE = "lucky_value";
     private static final String NBT_IS_LIMITED_OUTCOMES = "is_limited_outcomes";
-    private static final String NBT_OUTCOMES = "outcomes";
+    private static final String NBT_LIMITED_OUTCOMES = "limited_outcomes";
 
     public static final LuckyBlockData DEFAULT = new LuckyBlockData(0, false, List.of());
 
     public static final Codec<LuckyBlockData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-            Codec.INT.optionalFieldOf("lucky_value", 0).forGetter(LuckyBlockData::luckyValue),
-            Codec.BOOL.optionalFieldOf("is_limited_outcomes", false).forGetter(LuckyBlockData::isLimitedOutcomes),
-            Codec.STRING.listOf().optionalFieldOf("outcomes", List.of()).forGetter(LuckyBlockData::outcomes)
+            Codec.INT.optionalFieldOf(NBT_LUCKY_VALUE, 0).forGetter(LuckyBlockData::luckyValue),
+            Codec.BOOL.optionalFieldOf(NBT_IS_LIMITED_OUTCOMES, false).forGetter(LuckyBlockData::isLimitedOutcomes),
+            Codec.STRING.listOf().optionalFieldOf(NBT_LIMITED_OUTCOMES, List.of()).forGetter(LuckyBlockData::limitedOutcomes)
     ).apply(inst, LuckyBlockData::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, LuckyBlockData> STREAM_CODEC =
@@ -37,7 +37,7 @@ public record LuckyBlockData(int luckyValue, boolean isLimitedOutcomes, List<Str
 
     public LuckyBlockData {
         luckyValue = Mth.clamp(luckyValue, MIN_LUCKY_VALUE, MAX_LUCKY_VALUE);
-        outcomes = outcomes == null ? List.of() : List.copyOf(outcomes);
+        limitedOutcomes = limitedOutcomes == null ? List.of() : List.copyOf(limitedOutcomes);
     }
 
     public static EventProbabilities probabilitiesFor(int luckyValue) {
@@ -80,8 +80,8 @@ public record LuckyBlockData(int luckyValue, boolean isLimitedOutcomes, List<Str
         int luckyValue = compoundTag.getInt(NBT_LUCKY_VALUE);
         boolean isLimitedOutcomes = compoundTag.getBoolean(NBT_IS_LIMITED_OUTCOMES);
         List<String> parsedOutcomes = List.of();
-        if (compoundTag.contains(NBT_OUTCOMES, Tag.TAG_LIST)) {
-            ListTag nbtOutcomes = compoundTag.getList(NBT_OUTCOMES, Tag.TAG_STRING);
+        if (compoundTag.contains(NBT_LIMITED_OUTCOMES, Tag.TAG_LIST)) {
+            ListTag nbtOutcomes = compoundTag.getList(NBT_LIMITED_OUTCOMES, Tag.TAG_STRING);
             List<String> tmp = new ArrayList<>(nbtOutcomes.size());
             for (int i = 0; i < nbtOutcomes.size(); i++) tmp.add(nbtOutcomes.getString(i));
             parsedOutcomes = List.copyOf(tmp);
@@ -93,16 +93,16 @@ public record LuckyBlockData(int luckyValue, boolean isLimitedOutcomes, List<Str
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putInt(NBT_LUCKY_VALUE, luckyValue);
         compoundTag.putBoolean(NBT_IS_LIMITED_OUTCOMES, isLimitedOutcomes);
-        if (!outcomes.isEmpty()) {
+        if (!limitedOutcomes.isEmpty()) {
             ListTag outcome = new ListTag();
-            for (String o : outcomes) outcome.add(StringTag.valueOf(o));
-            compoundTag.put(NBT_OUTCOMES, outcome);
+            for (String o : limitedOutcomes) outcome.add(StringTag.valueOf(o));
+            compoundTag.put(NBT_LIMITED_OUTCOMES, outcome);
         }
         return compoundTag;
     }
 
     public boolean isEmpty() {
-        return luckyValue == 0 && !isLimitedOutcomes && outcomes.isEmpty();
+        return luckyValue == 0 && !isLimitedOutcomes && limitedOutcomes.isEmpty();
     }
 
     public record EventProbabilities(int common, int lucky, int unlucky, int ultraLucky, int ultraUnlucky) {}

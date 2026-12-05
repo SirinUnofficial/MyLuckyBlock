@@ -53,7 +53,7 @@ public final class FabricAddonLoader {
                         .mapColor(MapColor.COLOR_PINK)
                         .strength(p.strengthOrDefault())
                         .explosionResistance(p.explosionResistanceOrDefault()),
-                group
+                group, false, def.supportsLuckModifiers(), def.allowsLuckyValue()
         );
 
         Registry.register(BuiltInRegistries.BLOCK, id, block);

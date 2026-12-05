@@ -1,0 +1,15 @@
+{
+    "type": "myluckyblock:lucky_block_modifier",
+    "modifiers": [
+        { "modifier": {"item": "minecraft:diamond"}, "delta": 4 },
+        { "modifier": {"item": "minecraft:emerald"}, "delta": 4 },
+        { "modifier": {"item": "minecraft:gold_ingot"}, "delta": 2 },
+        { "modifier": {"item": "minecraft:iron_ingot"}, "delta": 1 },
+        { "modifier": {"item": "minecraft:netherite_ingot"}, "delta": 12 },
+        { "modifier": {"item": "minecraft:ominous_bottle"}, "delta": -32 },
+        { "modifier": {"item": "minecraft:pufferfish"}, "delta": -8 },
+        { "modifier": {"item": "minecraft:rotten_flesh"}, "delta": -4 },
+        { "modifier": {"item": "minecraft:spider_eye"}, "delta": -8 },
+        { "modifier": {"item": "minecraft:totem_of_undying"}, "delta": 8 }
+    ]
+}

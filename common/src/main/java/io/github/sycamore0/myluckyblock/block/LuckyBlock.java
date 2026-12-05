@@ -14,24 +14,33 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 public class LuckyBlock extends Block implements EntityBlock {
-    private String eventPackGroupName = Constants.EVENT_PACK_GROUP_NAME;
-    private boolean includeDefaultEventGroup = false;
+    private final String eventPackGroupName;
+    private final boolean includeDefaultEventGroup;
+    private final boolean supportsLuckModifiers;
+    private final boolean allowsLuckyValue;
 
     public LuckyBlock(BlockBehaviour.Properties settings) {
-        super(settings);
-        CommonClass.addEventPackGroup(eventPackGroupName);
+        this(settings, Constants.EVENT_PACK_GROUP_NAME);
     }
 
     public LuckyBlock(BlockBehaviour.Properties settings, String eventPackGroupName) {
-        super(settings);
-        this.eventPackGroupName = eventPackGroupName;
-        CommonClass.addEventPackGroup(eventPackGroupName);
+        this(settings, eventPackGroupName, false);
     }
 
     public LuckyBlock(BlockBehaviour.Properties settings, String eventPackGroupName, boolean includeDefaultEventGroup) {
+        this(settings, eventPackGroupName, includeDefaultEventGroup, true);
+    }
+
+    public LuckyBlock(BlockBehaviour.Properties settings, String eventPackGroupName, boolean includeDefaultEventGroup, boolean supportsLuckModifiers) {
+        this(settings, eventPackGroupName, includeDefaultEventGroup, supportsLuckModifiers, true);
+    }
+
+    public LuckyBlock(BlockBehaviour.Properties settings, String eventPackGroupName, boolean includeDefaultEventGroup, boolean supportsLuckModifiers, boolean allowsLuckyValue) {
         super(settings);
         this.eventPackGroupName = eventPackGroupName;
         this.includeDefaultEventGroup = includeDefaultEventGroup;
+        this.supportsLuckModifiers = supportsLuckModifiers;
+        this.allowsLuckyValue = allowsLuckyValue;
         CommonClass.addEventPackGroup(eventPackGroupName);
     }
 
@@ -41,6 +50,18 @@ public class LuckyBlock extends Block implements EntityBlock {
 
     public boolean includesDefaultEventGroup() {
         return includeDefaultEventGroup;
+    }
+
+    public boolean supportsLuckModifiers() {
+        return allowsLuckyValue && supportsLuckModifiers;
+    }
+
+    public boolean allowsLuckyValue() {
+        return allowsLuckyValue;
+    }
+
+    public int effectiveLuckyValue(int luckyValue) {
+        return allowsLuckyValue ? luckyValue : 0;
     }
 
     @Override

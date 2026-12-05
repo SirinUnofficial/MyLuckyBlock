@@ -66,22 +66,27 @@ public class LuckyBlockTrigger {
             eventManager.loadEvents(eventPackGroupName, includeDefaultEventGroup);
         }
 
-        EventDefinition event = selectEvent(eventManager, eventPackGroupName, data);
+        EventDefinition event = selectEvent(eventManager, luckyBlock, data);
         if (event != null) {
             LuckyEventDispatcher.executeLuckyFunction(serverLevel, player, blockPos, event);
         }
     }
 
     @Nullable
-    private static EventDefinition selectEvent(LuckyEventDataManager eventManager, String group, LuckyBlockData luckyBlockData) {
-        if (luckyBlockData.isLimitedOutcomes() && !luckyBlockData.outcomes().isEmpty()) {
-            List<String> pool = new ArrayList<>(luckyBlockData.outcomes());
+    private static EventDefinition selectEvent(LuckyEventDataManager eventManager, LuckyBlock luckyBlock, LuckyBlockData luckyBlockData) {
+        String group = luckyBlock.getEventPackGroupName();
+        if (luckyBlockData.isLimitedOutcomes() && !luckyBlockData.limitedOutcomes().isEmpty()) {
+            List<String> pool = new ArrayList<>(luckyBlockData.limitedOutcomes());
             while (!pool.isEmpty()) {
                 String pick = pool.remove(ThreadLocalRandom.current().nextInt(pool.size()));
                 EventDefinition event = resolveOutcome(eventManager, pick);
                 if (event != null) return event;
             }
             Constants.LOG.warn("All limited outcomes invalid, fallback to random. group={}", group);
+        }
+
+        if (!luckyBlock.allowsLuckyValue()) {
+            return eventManager.getRandomEvent(group);
         }
 
         EventType chosenType = chooseTypeByLuckyValue(luckyBlockData.luckyValue());

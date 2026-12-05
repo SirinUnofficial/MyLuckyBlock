@@ -57,7 +57,7 @@ public final class NeoForgeAddonLoader {
                                 .mapColor(MapColor.COLOR_PINK)
                                 .strength(properties.strengthOrDefault())
                                 .explosionResistance(properties.explosionResistanceOrDefault()),
-                        eventPackGroupName
+                        eventPackGroupName, definition.supportsLuckModifiers(), definition.allowsLuckyValue()
                 ));
 
                 Holder<Block> holder = BuiltInRegistries.BLOCK.getHolderOrThrow(ResourceKey.create(Registries.BLOCK, id));
