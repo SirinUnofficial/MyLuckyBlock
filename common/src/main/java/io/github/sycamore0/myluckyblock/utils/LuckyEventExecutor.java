@@ -5,7 +5,6 @@ import io.github.sycamore0.myluckyblock.utils.helper.PosHelper;
 import io.github.sycamore0.myluckyblock.utils.reader.RandomEventDataReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -105,7 +104,7 @@ public class LuckyEventExecutor {
                 }
                 String nbtString = spawnMob.getNbt();
 
-                for (int i = 0; i < Mth.clamp(count, 0, 64); i++) {
+                for (int i = 0; i < Math.clamp(count, 0, 64); i++) {
                     if (Objects.equals(spawnMob.getId(), "minecraft:item") || Objects.equals(spawnMob.getId(), "item")) {
                         Constants.LOG.warn("dropItemsByNbt is depreciated! Please use drop_items! nbt: {}", nbtString);
                         try {

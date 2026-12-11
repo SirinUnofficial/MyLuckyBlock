@@ -9,6 +9,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -83,7 +84,9 @@ public class NbtHelper {
     }
 
     public static ParticleOptions parseParticleOptions(HolderLookup.Provider registries, String particleSpec) throws CommandSyntaxException {
-        StringReader reader = new StringReader(particleSpec);
-        return ParticleArgument.readParticle(reader, registries);
+        // StringReader reader = new StringReader(particleSpec);
+        // return ParticleArgument.readParticle(reader, registries);
+        Constants.LOG.warn("Particle not supported in 2.9.0-26.4 yet, pls wait for 3.0.0-26.4");
+        return ParticleTypes.END_ROD;
     }
 }

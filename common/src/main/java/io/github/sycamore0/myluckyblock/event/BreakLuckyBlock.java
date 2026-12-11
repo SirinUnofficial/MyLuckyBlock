@@ -8,7 +8,6 @@ import io.github.sycamore0.myluckyblock.utils.reader.RandomEventDataReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -82,8 +81,8 @@ public class BreakLuckyBlock {
             unluckProb += unluckLevel * Config.UNLUCK_PER_LEVEL;
         }
 
-        luckProb = Mth.clamp(luckProb, 0.0, 100.0);
-        unluckProb = Mth.clamp(unluckProb, 0.0, 100.0);
+        luckProb = Math.clamp(luckProb, 0.0, 100.0);
+        unluckProb = Math.clamp(unluckProb, 0.0, 100.0);
 
         double total = luckProb + unluckProb;
         if (total > 100.0) {

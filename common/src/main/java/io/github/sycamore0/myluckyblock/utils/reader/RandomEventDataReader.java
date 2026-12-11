@@ -4,7 +4,6 @@ import com.google.gson.annotations.SerializedName;
 import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.utils.EventType;
 import io.github.sycamore0.myluckyblock.utils.PosSrc;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -200,7 +199,7 @@ public class RandomEventDataReader {
         }
 
         public int getNum() {
-            return Mth.clamp(num, 1, 64);
+            return Math.clamp(num, 1, 64);
         }
 
         public PosSrc getPosSrc() {
@@ -676,8 +675,8 @@ public class RandomEventDataReader {
         public RandomNum(int min, int max) {
             int actualMin = Math.min(min, max);
             int actualMax = Math.max(min, max);
-            this.min = Mth.clamp(actualMin, 0, 64);
-            this.max = Mth.clamp(actualMax, this.min, 64);
+            this.min = Math.clamp(actualMin, 0, 64);
+            this.max = Math.clamp(actualMax, this.min, 64);
         }
 
         // Getters

@@ -134,7 +134,7 @@ public class LuckyEventFunctions {
         ResourceKey<LootTable> lootTableResourceKey = ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(lootTableId));
         LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(lootTableResourceKey);
         LootParams.Builder lootparams$builder = new LootParams.Builder(serverLevel).withParameter(LootContextParams.ORIGIN, pos);
-        ObjectArrayList<ItemStack> itemStacks = lootTable.getRandomItems(lootparams$builder.create(LootContextParamSets.COMMAND), seed);
+        ObjectArrayList<ItemStack> itemStacks = lootTable.getRandomItems(lootparams$builder.create(LootContextParamSets.COMMAND_COMPUTE_DEFAULT), seed);
 
         for (ItemStack itemStack : itemStacks) {
             ItemEntity itemEntity = new ItemEntity(serverLevel, pos.x(), pos.y(), pos.z(), itemStack);
