@@ -38,6 +38,7 @@ repositories {
     maven {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
+        content { includeGroup('mezz.jei') }
     }
 }
 
@@ -85,14 +86,14 @@ processResources {
                        'group'                        : project.group, //Else we target the task's group.
                        'minecraft_version'            : minecraft_version,
                        'minecraft_version_range'      : minecraft_version_range,
-                       'fabric_version'               : fabric_version,
-                       'fabric_loader_version'        : fabric_loader_version,
+                       'fabric_api_min_version'       : fabric_api_min_version,
+                       'fabric_loader_min_version'    : fabric_loader_min_version,
                        'mod_name'                     : mod_name,
                        'mod_author'                   : mod_author,
                        'mod_id'                       : mod_id,
                        'license'                      : license,
                        'description'                  : project.description,
-                       'neoforge_version'             : neoforge_version,
+                       'neoforge_min_version'         : neoforge_min_version,
                        'neoforge_loader_version_range': neoforge_loader_version_range,
                        'credits'                      : credits,
                        'java_version'                 : java_version]
