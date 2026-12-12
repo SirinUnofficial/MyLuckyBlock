@@ -3,12 +3,10 @@ package io.github.sycamore0.myluckyblock.lucky.addon;
 import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.block.LuckyBlock;
 import io.github.sycamore0.myluckyblock.block.ModBlocks;
-import io.github.sycamore0.myluckyblock.item.LuckyBlockItem;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -57,7 +55,7 @@ public final class FabricAddonLoader {
         );
 
         Registry.register(BuiltInRegistries.BLOCK, id, block);
-        Registry.register(BuiltInRegistries.ITEM, id, new LuckyBlockItem(block, new Item.Properties()));
+        ModBlocks.registerBlockItem(id, block);
 
         ADDON_BLOCKS.add(block);
     }

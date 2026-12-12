@@ -13,6 +13,14 @@
                             "id": "minecraft:beacon"
                         },
                         {
+                            "id": "minecraft:air",
+                            "pos": {
+                                "offset": {
+                                    "y": 2
+                                }
+                            }
+                        },
+                        {
                             "id": "minecraft:iron_block",
                             "pos": {
                                 "offset": {
@@ -135,6 +143,14 @@
                     "spec": [
                         {
                             "id": "minecraft:beacon"
+                        },
+                        {
+                            "id": "minecraft:air",
+                            "pos": {
+                                "offset": {
+                                    "y": 2
+                                }
+                            }
                         },
                         {
                             "id": "minecraft:iron_block",

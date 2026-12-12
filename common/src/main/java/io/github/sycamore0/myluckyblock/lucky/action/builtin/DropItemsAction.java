@@ -14,7 +14,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +30,7 @@ public final class DropItemsAction implements LuckyAction {
     @Override
     public void execute(ActionContext context, JsonObject step) {
         for (DropItemSpec item : LuckyActions.spec(step, DropItemSpec.class)) {
-            int count = Mth.clamp(ActionSupport.roll(item.isUseRandom(), item.getRandomNum(), item.getNum()), 0, MAX_COUNT);
+            int count = Math.clamp(ActionSupport.roll(item.isUseRandom(), item.getRandomNum(), item.getNum()), 0, MAX_COUNT);
             if (count <= 0) {
                 continue;
             }

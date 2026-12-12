@@ -21,9 +21,15 @@ public class ModBlocks {
     }
 
     public static <T extends Block> T register(String path, T block, String modId) {
-        Registry.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(modId, path), block);
-        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(modId, path), new LuckyBlockItem(block, new Item.Properties()));
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(modId, path);
+        Registry.register(BuiltInRegistries.BLOCK, id, block);
+        registerBlockItem(id, block);
         return block;
+    }
+
+    public static void registerBlockItem(ResourceLocation id, Block block) {
+        LuckyBlockItem item = Registry.register(BuiltInRegistries.ITEM, id, new LuckyBlockItem(block, new Item.Properties()));
+        item.registerBlocks(Item.BY_BLOCK, item);
     }
 
     public static void onInitialize() {

@@ -10,7 +10,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -36,12 +35,12 @@ public record LuckyBlockData(int luckyValue, boolean isLimitedOutcomes, List<Str
             ByteBufCodecs.fromCodecWithRegistries(CODEC);
 
     public LuckyBlockData {
-        luckyValue = Mth.clamp(luckyValue, MIN_LUCKY_VALUE, MAX_LUCKY_VALUE);
+        luckyValue = Math.clamp(luckyValue, MIN_LUCKY_VALUE, MAX_LUCKY_VALUE);
         limitedOutcomes = limitedOutcomes == null ? List.of() : List.copyOf(limitedOutcomes);
     }
 
     public static EventProbabilities probabilitiesFor(int luckyValue) {
-        int value = Mth.clamp(luckyValue, MIN_LUCKY_VALUE, MAX_LUCKY_VALUE);
+        int value = Math.clamp(luckyValue, MIN_LUCKY_VALUE, MAX_LUCKY_VALUE);
         int magnitude = Math.abs(value);
 
         int lucky;

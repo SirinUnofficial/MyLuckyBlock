@@ -62,7 +62,7 @@
                             "name_visible": false,
                             "is_baby": false,
                             "use_random": false,
-                            "num": 1,
+                            "num": 3,
                             "nbt": "{powered:1}"
                         }
                     ]
@@ -203,6 +203,7 @@
                     "spec": [
                         {
                             "id": "minecraft:rabbit",
+                            "num": 8,
                             "nbt": "{RabbitType:99}"
                         }
                     ]

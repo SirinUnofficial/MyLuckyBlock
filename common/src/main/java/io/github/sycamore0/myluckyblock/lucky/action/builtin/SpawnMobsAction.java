@@ -17,7 +17,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -28,19 +27,19 @@ import java.util.List;
 
 public final class SpawnMobsAction implements LuckyAction {
     private static int maxSpawns() {
-        return Mth.clamp(ConfigManager.get().maxSpawnsPerEntry,
+        return Math.clamp(ConfigManager.get().maxSpawnsPerEntry,
                 ModConfig.MIN_SPAWNS_PER_ENTRY, ModConfig.MAX_SPAWNS_PER_ENTRY);
     }
 
     private static int maxPassengerDepth() {
-        return Mth.clamp(ConfigManager.get().maxPassengerDepth,
+        return Math.clamp(ConfigManager.get().maxPassengerDepth,
                 ModConfig.MIN_PASSENGER_DEPTH, ModConfig.MAX_PASSENGER_DEPTH);
     }
 
     @Override
     public void execute(ActionContext context, JsonObject step) {
         for (SpawnMobSpec mob : LuckyActions.spec(step, SpawnMobSpec.class)) {
-            int count = Mth.clamp(ActionSupport.roll(mob.isUseRandom(), mob.getRandomNum(), mob.getNum()), 0, maxSpawns());
+            int count = Math.clamp(ActionSupport.roll(mob.isUseRandom(), mob.getRandomNum(), mob.getNum()), 0, maxSpawns());
             for (int i = 0; i < count; i++) {
                 Vec3 pos = context.resolve(mob.getPos());
                 spawn(context.serverLevel(), mob, pos);

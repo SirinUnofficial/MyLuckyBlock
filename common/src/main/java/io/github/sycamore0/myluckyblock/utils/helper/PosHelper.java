@@ -1,13 +1,11 @@
 package io.github.sycamore0.myluckyblock.utils.helper;
 
-import io.github.sycamore0.myluckyblock.Constants;
-import io.github.sycamore0.myluckyblock.utils.PosSrc;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 public class PosHelper {
     public static Vec3 parseBlockPos(BlockPos blockPos) {
-        return blockPos.getBottomCenter();
+        return new Vec3(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
     }
 
     public static BlockPos parseVec3d(Vec3 vec3) {

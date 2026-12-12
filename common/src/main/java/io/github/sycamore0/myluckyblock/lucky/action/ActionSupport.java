@@ -12,7 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -53,10 +53,15 @@ public final class ActionSupport {
         if (x == 0.0 && y == 0.0 && z == 0.0) {
             return pos;
         }
+        RandomSource random = serverLevel.getRandom();
         return pos.add(
-                Mth.randomBetween(serverLevel.getRandom(), (float) -x, (float) x),
-                Mth.randomBetween(serverLevel.getRandom(), (float) -y, (float) y),
-                Mth.randomBetween(serverLevel.getRandom(), (float) -z, (float) z));
+                randomOffset(random, (float) x),
+                randomOffset(random, (float) y),
+                randomOffset(random, (float) z));
+    }
+
+    private static float randomOffset(RandomSource random, float radius) {
+        return random.nextFloat() * (radius + radius) - radius;
     }
 
     public static void applyBlockEntityData(ServerLevel serverLevel, BlockPos blockPos, String blockId, @Nullable String nbtString, @Nullable JsonObject dataComponentsElement) {

@@ -1,0 +1,75 @@
+{
+    "name": "Special Mobs/Entity Event Pack for 1.21~1.21.4",
+    "version": "3.0",
+    "info": "Special Mobs and Entitys(nbt for 1.21~1.21.4).",
+    "dependencies": [
+        {
+            "mod_id": "minecraft",
+            "version_range": "(1.20.6,1.21.4]"
+        }
+    ],
+    "random_events": [
+        {
+            "id": 1,
+            "steps": [
+                {
+                    "action": "spawn_mobs",
+                    "spec": [
+                        {
+                            "id": "minecraft:rabbit",
+                            "nbt": "{RabbitType:99}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "steps": [
+                {
+                    "action": "spawn_mobs",
+                    "spec": [
+                        {
+                            "id": "minecraft:creeper",
+                            "randomize": false,
+                            "name": null,
+                            "name_visible": false,
+                            "is_baby": false,
+                            "use_random": false,
+                            "num": 1,
+                            "nbt": "{powered:1}"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "steps": [
+                {
+                    "action": "spawn_mobs",
+                    "spec": [
+                        {
+                            "id": "minecraft:phantom",
+                            "randomize": false,
+                            "num": 3,
+                            "passengers": [
+                                {
+                                    "id": "minecraft:creeper"
+                                }
+                            ],
+                            "pos": {
+                                "src": 0,
+                                "spread": {
+                                    "x": 3,
+                                    "y": 3,
+                                    "z": 3
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
