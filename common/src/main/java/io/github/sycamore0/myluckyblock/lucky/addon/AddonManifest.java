@@ -17,7 +17,7 @@ public record AddonManifest(int protocolVersion, List<Entry> entries) {
     private static final int WIRE_MAX_ADDONS = AddonLimits.HARD_MAX_ADDONS;
     private static final int WIRE_MAX_BLOCK_IDS = AddonLimits.HARD_MAX_BLOCK_IDS;
     private static final int MAX_FILE_NAME = 128;
-    private static final int MAX_BLOCK_ID_CHARS = 128;
+    public static final int MAX_BLOCK_ID_CHARS = 128;
     private static final long MAX_PACKET_BYTES = 900_000L;
 
     private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> BLOCK_IDS_CODEC =

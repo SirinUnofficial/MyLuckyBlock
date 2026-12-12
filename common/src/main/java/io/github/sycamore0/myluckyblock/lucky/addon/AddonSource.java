@@ -230,6 +230,11 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
                 Constants.LOG.warn("[Addon] Invalid block id '{}' in {}:{}", definition.id(), fileName, relative);
                 continue;
             }
+            if (definition.id().length() > AddonManifest.MAX_BLOCK_ID_CHARS) {
+                Constants.LOG.warn("[Addon] Skipping {}: block id '{}' exceeds {} characters", fileName, id, AddonManifest.MAX_BLOCK_ID_CHARS);
+                continue;
+            }
+
             if (!seenIds.add(id)) {
                 Constants.LOG.warn("[Addon] Duplicate block id '{}' in {}, ignoring", id, fileName);
                 continue;
