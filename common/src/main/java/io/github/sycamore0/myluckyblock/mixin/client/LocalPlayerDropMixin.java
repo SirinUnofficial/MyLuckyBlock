@@ -12,7 +12,7 @@ public abstract class LocalPlayerDropMixin {
     @Inject(method = "drop(Z)Z", at = @At("HEAD"), cancellable = true)
     private void myluckyblock$preventDrop(boolean all, CallbackInfoReturnable<Boolean> cir) {
         LocalPlayer player = (LocalPlayer) (Object) this;
-        if (AddonClientState.isDisabled(player.getInventory().getSelected())) {
+        if (AddonClientState.isDisabled(player.getInventory().getSelectedItem())) {
             cir.setReturnValue(false);
         }
     }

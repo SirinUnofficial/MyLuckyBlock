@@ -13,12 +13,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 public class LuckyBlockItem extends BlockItem {
     public LuckyBlockItem(Block block, Properties properties) {
@@ -43,11 +44,11 @@ public class LuckyBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack itemStack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
-        super.appendHoverText(itemStack, context, tooltip, flag);
+    public void appendHoverText(@NotNull ItemStack itemStack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltip, @NotNull TooltipFlag flag) {
+        super.appendHoverText(itemStack, context, display, tooltip, flag);
 
         if (AddonClientState.isDisabled(getBlock())) {
-            tooltip.add(Component.translatable("tooltip.myluckyblock.addon_disabled").withStyle(ChatFormatting.RED));
+            tooltip.accept(Component.translatable("tooltip.myluckyblock.addon_disabled").withStyle(ChatFormatting.RED));
         }
 
         LuckyBlockData data = LuckyBlockData.fromItemStack(itemStack);
@@ -58,28 +59,28 @@ public class LuckyBlockItem extends BlockItem {
         if (showLuckyValue) {
             int luckyValue = data.luckyValue();
             ChatFormatting valueColor = luckyValue > 0 ? ChatFormatting.GREEN : luckyValue < 0 ? ChatFormatting.RED : ChatFormatting.GRAY;
-            tooltip.add(Component.translatable("tooltip.myluckyblock.lucky_value", Component.literal(Integer.toString(luckyValue)).withStyle(valueColor)).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("tooltip.myluckyblock.lucky_value", Component.literal(Integer.toString(luckyValue)).withStyle(valueColor)).withStyle(ChatFormatting.GRAY));
         }
 
         if ((showProbabilities || hasLimitedOutcomes) && Screen.hasShiftDown()) {
             if (showProbabilities) {
                 LuckyBlockData.EventProbabilities p = LuckyBlockData.probabilitiesFor(data.luckyValue());
-                tooltip.add(Component.translatable("tooltip.myluckyblock.prob.common", Component.literal(p.common() + "%").withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
-                tooltip.add(Component.translatable("tooltip.myluckyblock.prob.lucky", Component.literal(p.lucky() + "%").withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.GRAY));
-                tooltip.add(Component.translatable("tooltip.myluckyblock.prob.unlucky", Component.literal(p.unlucky() + "%").withStyle(ChatFormatting.RED)).withStyle(ChatFormatting.GRAY));
-                tooltip.add(Component.translatable("tooltip.myluckyblock.prob.ultra_lucky", Component.literal(p.ultraLucky() + "%").withStyle(ChatFormatting.LIGHT_PURPLE)).withStyle(ChatFormatting.GRAY));
-                tooltip.add(Component.translatable("tooltip.myluckyblock.prob.ultra_unlucky", Component.literal(p.ultraUnlucky() + "%").withStyle(ChatFormatting.DARK_RED)).withStyle(ChatFormatting.GRAY));
+                tooltip.accept(Component.translatable("tooltip.myluckyblock.prob.common", Component.literal(p.common() + "%").withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+                tooltip.accept(Component.translatable("tooltip.myluckyblock.prob.lucky", Component.literal(p.lucky() + "%").withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.GRAY));
+                tooltip.accept(Component.translatable("tooltip.myluckyblock.prob.unlucky", Component.literal(p.unlucky() + "%").withStyle(ChatFormatting.RED)).withStyle(ChatFormatting.GRAY));
+                tooltip.accept(Component.translatable("tooltip.myluckyblock.prob.ultra_lucky", Component.literal(p.ultraLucky() + "%").withStyle(ChatFormatting.LIGHT_PURPLE)).withStyle(ChatFormatting.GRAY));
+                tooltip.accept(Component.translatable("tooltip.myluckyblock.prob.ultra_unlucky", Component.literal(p.ultraUnlucky() + "%").withStyle(ChatFormatting.DARK_RED)).withStyle(ChatFormatting.GRAY));
             }
 
             if (hasLimitedOutcomes) {
-                tooltip.add(Component.translatable("tooltip.myluckyblock.limited_outcomes").withStyle(ChatFormatting.GOLD));
+                tooltip.accept(Component.translatable("tooltip.myluckyblock.limited_outcomes").withStyle(ChatFormatting.GOLD));
                 for (String outcome : data.limitedOutcomes()) {
-                    tooltip.add(Component.literal(" - " + outcome).withStyle(ChatFormatting.DARK_GRAY));
+                    tooltip.accept(Component.literal(" - " + outcome).withStyle(ChatFormatting.DARK_GRAY));
                 }
             }
         } else if (showProbabilities || hasLimitedOutcomes) {
             String key = showProbabilities ? "tooltip.myluckyblock.hold_shift" : "tooltip.myluckyblock.hold_shift_limited_outcomes";
-            tooltip.add(Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.accept(Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 }

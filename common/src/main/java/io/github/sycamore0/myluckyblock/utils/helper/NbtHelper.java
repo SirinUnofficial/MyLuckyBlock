@@ -31,7 +31,7 @@ public class NbtHelper {
     public static CompoundTag generateNbt(@Nullable String nbtStr) {
         try {
             if (nbtStr != null) {
-                CompoundTag nbt = TagParser.parseTag(nbtStr);
+                CompoundTag nbt = TagParser.parseCompoundFully(nbtStr);
                 if (nbt instanceof CompoundTag) {
                     return nbt;
                 } else {
@@ -50,7 +50,7 @@ public class NbtHelper {
         }
 
         try {
-            CompoundTag nbt = TagParser.parseTag(nbtStr);
+            CompoundTag nbt = TagParser.parseCompoundFully(nbtStr);
             RegistryOps<Tag> registryOps = RegistryOps.create(NbtOps.INSTANCE, registryAccess);
             DataComponentPatch patch = DataComponentPatch.CODEC
                     .parse(registryOps, nbt)
@@ -77,7 +77,7 @@ public class NbtHelper {
         ParticleType<?> particleType = registries.lookupOrThrow(Registries.PARTICLE_TYPE).get(key)
                 .orElseThrow(() -> UNKNOWN_PARTICLE.createWithContext(reader, id))
                 .value();
-        CompoundTag options = reader.canRead() && reader.peek() == '{' ? new TagParser(reader).readStruct() : new CompoundTag();
+        CompoundTag options = reader.canRead() && reader.peek() == '{' ? TagParser.parseCompoundAsArgument(reader) : new CompoundTag();
         return particleType.codec().codec().parse(registries.createSerializationContext(NbtOps.INSTANCE), options).getOrThrow(INVALID_PARTICLE_OPTIONS::create);
     }
 }

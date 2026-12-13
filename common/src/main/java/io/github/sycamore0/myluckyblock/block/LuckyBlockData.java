@@ -6,7 +6,6 @@ import io.github.sycamore0.myluckyblock.component.ModDataComponentsCommon;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -76,13 +75,13 @@ public record LuckyBlockData(int luckyValue, boolean isLimitedOutcomes, List<Str
 
     public static LuckyBlockData fromTag(CompoundTag compoundTag) {
         if (compoundTag == null || compoundTag.isEmpty()) return DEFAULT;
-        int luckyValue = compoundTag.getInt(NBT_LUCKY_VALUE);
-        boolean isLimitedOutcomes = compoundTag.getBoolean(NBT_IS_LIMITED_OUTCOMES);
+        int luckyValue = compoundTag.getIntOr(NBT_LUCKY_VALUE, 0);
+        boolean isLimitedOutcomes = compoundTag.getBooleanOr(NBT_IS_LIMITED_OUTCOMES, false);
         List<String> parsedOutcomes = List.of();
-        if (compoundTag.contains(NBT_LIMITED_OUTCOMES, Tag.TAG_LIST)) {
-            ListTag nbtOutcomes = compoundTag.getList(NBT_LIMITED_OUTCOMES, Tag.TAG_STRING);
+        if (compoundTag.contains(NBT_LIMITED_OUTCOMES)) {
+            ListTag nbtOutcomes = compoundTag.getListOrEmpty(NBT_LIMITED_OUTCOMES);
             List<String> tmp = new ArrayList<>(nbtOutcomes.size());
-            for (int i = 0; i < nbtOutcomes.size(); i++) tmp.add(nbtOutcomes.getString(i));
+            for (int i = 0; i < nbtOutcomes.size(); i++) nbtOutcomes.getString(i).ifPresent(tmp::add);
             parsedOutcomes = List.copyOf(tmp);
         }
         return new LuckyBlockData(luckyValue, isLimitedOutcomes, parsedOutcomes);
