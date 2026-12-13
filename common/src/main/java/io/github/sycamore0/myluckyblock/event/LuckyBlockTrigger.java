@@ -10,6 +10,7 @@ import io.github.sycamore0.myluckyblock.lucky.EventType;
 import io.github.sycamore0.myluckyblock.lucky.LuckyEventDataManager;
 import io.github.sycamore0.myluckyblock.lucky.LuckyEventDispatcher;
 import io.github.sycamore0.myluckyblock.lucky.reader.EventDefinition;
+import io.github.sycamore0.myluckyblock.utils.helper.PosHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -135,6 +137,7 @@ public class LuckyBlockTrigger {
         if (luckyBlockData != null && !luckyBlockData.isEmpty()) {
             stack.set(ModDataComponentsCommon.luckyBlockData(), luckyBlockData);
         }
-        serverLevel.addFreshEntity(new ItemEntity(serverLevel, blockPos.getCenter().x, blockPos.getY(), blockPos.getCenter().z, stack));
+        Vec3 dropPos = PosHelper.parseBlockPos(blockPos);
+        serverLevel.addFreshEntity(new ItemEntity(serverLevel, dropPos.x, dropPos.y, dropPos.z, stack));
     }
 }

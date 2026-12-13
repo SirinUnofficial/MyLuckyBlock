@@ -8,7 +8,7 @@ import io.github.sycamore0.myluckyblock.lucky.action.LuckyActions;
 import io.github.sycamore0.myluckyblock.lucky.action.spec.ExecuteCommandSpec;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock;
 import net.minecraft.world.phys.Vec3;
 
@@ -21,7 +21,7 @@ public final class ExecuteCommandsAction implements LuckyAction {
     }
 
     private static void executeCommand(ServerLevel serverLevel, Vec3 pos, String command) {
-        MinecartCommandBlock commandMinecart = new MinecartCommandBlock(EntityType.COMMAND_BLOCK_MINECART, serverLevel);
+        MinecartCommandBlock commandMinecart = new MinecartCommandBlock(EntityTypes.COMMAND_BLOCK_MINECART, serverLevel);
         commandMinecart.setCustomName(Component.translatable(Constants.MOD_ID));
         commandMinecart.getCommandBlock().setCommand(command);
         commandMinecart.setPos(pos.x(), pos.y(), pos.z());

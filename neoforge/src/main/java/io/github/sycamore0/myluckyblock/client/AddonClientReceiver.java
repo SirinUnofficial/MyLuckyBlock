@@ -33,7 +33,7 @@ public final class AddonClientReceiver {
         }
 
         if (result != AddonHandshake.Result.MATCH) {
-            Minecraft.getInstance().gui.getChat().addClientSystemMessage(AddonHandshake.message(result, AddonHandshake.describe(serverManifest, localManifest, result)).copy().withStyle(ChatFormatting.YELLOW));
+            Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(AddonHandshake.message(result, AddonHandshake.describe(serverManifest, localManifest, result)).copy().withStyle(ChatFormatting.YELLOW));
         }
 
         if (result == AddonHandshake.Result.MATCH || result == AddonHandshake.Result.EXTRA_ON_CLIENT) return;
