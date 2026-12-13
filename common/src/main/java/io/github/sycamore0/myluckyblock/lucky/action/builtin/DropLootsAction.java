@@ -30,7 +30,7 @@ public final class DropLootsAction implements LuckyAction {
         ResourceKey<LootTable> lootTableResourceKey = ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(lootTableId));
         LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(lootTableResourceKey);
         LootParams params = new LootParams.Builder(serverLevel).withParameter(LootContextParams.ORIGIN, pos)
-                .create(LootContextParamSets.COMMAND);
+                .create(LootContextParamSets.CHEST);
         ObjectArrayList<ItemStack> itemStacks = seed == 0L
                 ? lootTable.getRandomItems(params)
                 : lootTable.getRandomItems(params, seed);

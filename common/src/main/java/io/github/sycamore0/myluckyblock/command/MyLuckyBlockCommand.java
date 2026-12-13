@@ -1,8 +1,6 @@
 package io.github.sycamore0.myluckyblock.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -19,8 +17,12 @@ import io.github.sycamore0.myluckyblock.platform.Services;
 import io.github.sycamore0.myluckyblock.utils.helper.StringHelper;
 import io.github.sycamore0.myluckyblock.lucky.reader.EventDefinition;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -46,9 +48,9 @@ public class MyLuckyBlockCommand {
         dispatcher.register(
                 Commands.literal("myluckyblock")
                         .then(Commands.literal("debug")
-                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                                .then(Commands.argument("fullEventPackId", StringArgumentType.string())
-                                        .suggests((ctx, builder) -> {
+                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                                .then(Commands.argument("fullEventPackId", StringArgument.string())
+                                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
                                             LuckyEventDataManager eventManager = LuckyBlockTrigger.manager;
                                             if (eventManager == null) return builder.buildFuture();
                                             eventManager.ensureAllGroupsLoaded();
@@ -56,26 +58,26 @@ public class MyLuckyBlockCommand {
                                                 builder.suggest(StringHelper.quote(packId));
                                             }
                                             return builder.buildFuture();
-                                        })
-                                        .then(Commands.argument("eventId", IntegerArgumentType.integer(1))
-                                                .suggests((ctx, builder) -> {
+                                        }))
+                                        .then(Commands.argument("eventId", IntegerArgument.integer(1))
+                                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
                                                     LuckyEventDataManager eventManager = LuckyBlockTrigger.manager;
                                                     if (eventManager == null) return builder.buildFuture();
                                                     eventManager.ensureAllGroupsLoaded();
-                                                    String eventPackKey = StringArgumentType.getString(ctx, "fullEventPackId");
+                                                    String eventPackKey = StringArgument.getString(ctx, "fullEventPackId");
                                                     for (int id : eventManager.getEventIdsByFullId(eventPackKey)) {
                                                         builder.suggest(id);
                                                     }
                                                     return builder.buildFuture();
-                                                })
+                                                }))
                                                 .executes(MyLuckyBlockCommand::execute))))
 
                         .then(Commands.literal("list")
-                                .requires(Commands.hasPermission(Commands.LEVEL_MODERATORS))
+                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_MODERATORS))
                                 .executes(MyLuckyBlockCommand::executeList))
 
                         .then(Commands.literal("addons")
-                                .requires(Commands.hasPermission(Commands.LEVEL_MODERATORS))
+                                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_MODERATORS))
                                 .executes(MyLuckyBlockCommand::executeAddons))
         );
     }
@@ -94,8 +96,8 @@ public class MyLuckyBlockCommand {
         }
         manager.ensureAllGroupsLoaded();
 
-        String fullEventPackId = StringArgumentType.getString(ctx, "fullEventPackId");
-        int eventId = IntegerArgumentType.getInteger(ctx, "eventId");
+        String fullEventPackId = StringArgument.getString(ctx, "fullEventPackId");
+        int eventId = IntegerArgument.getInteger(ctx, "eventId");
 
         EventDefinition event = manager.getEventByFullId(fullEventPackId, eventId);
         if (event == null) {
