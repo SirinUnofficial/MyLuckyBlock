@@ -56,7 +56,7 @@ public final class PlaySoundsAction implements LuckyAction {
             Constants.LOG.error("Unknown sound id '{}', skipping 'play_sounds' entry.", soundId);
             return;
         }
-        SoundEvent soundEvent = BuiltInRegistries.SOUND_EVENT.get(key);
+        SoundEvent soundEvent = BuiltInRegistries.SOUND_EVENT.getValue(key);
 
         SoundSource soundCategory = parseSoundCategory(spec.getSoundCategory());
         ServerLevel serverLevel = context.serverLevel();

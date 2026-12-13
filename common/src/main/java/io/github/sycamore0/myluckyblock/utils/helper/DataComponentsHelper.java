@@ -46,7 +46,7 @@ public class DataComponentsHelper {
         boolean remove = key.startsWith("!");
         String idString = remove ? key.substring(1) : key;
         ResourceLocation id = ResourceLocation.tryParse(idString);
-        DataComponentType<?> type = id == null ? null : BuiltInRegistries.DATA_COMPONENT_TYPE.get(id);
+        DataComponentType<?> type = id == null ? null : BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(id);
         if (type == null) {
             Constants.LOG.warn("Unknown data component '{}', ignoring", key);
             return;

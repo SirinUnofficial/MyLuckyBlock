@@ -4,8 +4,8 @@ import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.block.LuckyBlock;
 import io.github.sycamore0.myluckyblock.block.ModBlocks;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -48,14 +48,14 @@ public final class FabricAddonLoader {
 
         Block block = new LuckyBlock(
                 BlockBehaviour.Properties.of()
+                        .setId(ResourceKey.create(Registries.BLOCK, id))
                         .mapColor(MapColor.COLOR_PINK)
                         .strength(p.strengthOrDefault())
                         .explosionResistance(p.explosionResistanceOrDefault()),
                 group, false, def.supportsLuckModifiers(), def.allowsLuckyValue()
         );
 
-        Registry.register(BuiltInRegistries.BLOCK, id, block);
-        ModBlocks.registerBlockItem(id, block);
+        ModBlocks.register(id, block);
 
         ADDON_BLOCKS.add(block);
     }

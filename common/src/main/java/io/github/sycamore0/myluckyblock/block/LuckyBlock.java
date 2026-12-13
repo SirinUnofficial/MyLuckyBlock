@@ -11,7 +11,9 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.redstone.Orientation;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class LuckyBlock extends Block implements EntityBlock {
     private final String eventPackGroupName;
@@ -70,7 +72,7 @@ public class LuckyBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected void neighborChanged(@NotNull BlockState blockState, Level level, @NotNull BlockPos blockPos, @NotNull Block sourceBlock, @NotNull BlockPos sourceBlockPos, boolean notify) {
+    protected void neighborChanged(@NotNull BlockState blockState, Level level, @NotNull BlockPos blockPos, @NotNull Block sourceBlock, @Nullable Orientation orientation, boolean notify) {
         if (level instanceof ServerLevel serverLevel && level.hasNeighborSignal(blockPos)) {
             LuckyBlockTrigger.onRedstoneSignal(serverLevel, blockPos, this);
         }

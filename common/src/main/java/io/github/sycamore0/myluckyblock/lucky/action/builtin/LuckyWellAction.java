@@ -183,7 +183,7 @@ public final class LuckyWellAction implements LuckyAction {
         if (id == null) {
             return null;
         }
-        Block block = BuiltInRegistries.BLOCK.get(id);
+        Block block = BuiltInRegistries.BLOCK.getValue(id);
         return block == Blocks.AIR ? null : block;
     }
 }

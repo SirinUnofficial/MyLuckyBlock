@@ -49,7 +49,7 @@ public final class DropItemsAction implements LuckyAction {
     }
 
     private static void dropItems(ServerLevel serverLevel, Vec3 pos, String itemId, int count, @Nullable String name, boolean nameVisible, @Nullable String desc, @Nullable String nbtString, @Nullable JsonObject dataComponents) {
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(itemId));
+        Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(itemId));
         if (item.equals(Items.AIR)) return;
         ItemStack itemStack = new ItemStack(item, count);
 

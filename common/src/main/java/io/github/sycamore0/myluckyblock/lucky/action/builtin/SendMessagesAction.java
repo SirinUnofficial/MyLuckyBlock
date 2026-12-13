@@ -6,13 +6,12 @@ import io.github.sycamore0.myluckyblock.lucky.action.LuckyAction;
 import io.github.sycamore0.myluckyblock.lucky.action.LuckyActions;
 import io.github.sycamore0.myluckyblock.lucky.action.spec.SendMessageSpec;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class SendMessagesAction implements LuckyAction {
     @Override
     public void execute(ActionContext context, JsonObject step) {
-        Player player = context.player();
-        if (player == null) {
+        if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
         for (SendMessageSpec message : LuckyActions.spec(step, SendMessageSpec.class)) {

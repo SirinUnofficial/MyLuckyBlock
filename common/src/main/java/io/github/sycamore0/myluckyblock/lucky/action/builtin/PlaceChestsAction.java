@@ -27,7 +27,7 @@ public final class PlaceChestsAction implements LuckyAction {
     }
 
     private static void placeChest(ServerLevel serverLevel, BlockPos blockPos, String chestBlockId, String lootTableId, long seed) {
-        Block chestBlock = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(chestBlockId));
+        Block chestBlock = BuiltInRegistries.BLOCK.getValue(ResourceLocation.parse(chestBlockId));
         BlockState chestBlockState = chestBlock.defaultBlockState();
         serverLevel.setBlockAndUpdate(blockPos, chestBlockState);
         BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);

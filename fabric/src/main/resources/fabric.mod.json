@@ -24,9 +24,6 @@
         ],
         "modmenu": [
             "io.github.sycamore0.myluckyblock.client.ModMenuIntegration"
-        ],
-        "jei_mod_plugin": [
-            "io.github.sycamore0.myluckyblock.compat.jei.LuckyBlockJeiPlugin"
         ]
     },
     "mixins": [
@@ -36,7 +33,7 @@
     "depends": {
         "fabricloader": ">=${fabric_loader_min_version}",
         "fabric-api": ">=${fabric_api_min_version}",
-        "minecraft": ">=1.21 <1.21.2",
+        "minecraft": ">=1.21.2 <=1.21.3",
         "java": ">=${java_version}"
     },
     "suggests": {

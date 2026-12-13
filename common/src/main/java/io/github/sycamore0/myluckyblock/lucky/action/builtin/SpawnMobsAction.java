@@ -18,8 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -142,7 +142,7 @@ public final class SpawnMobsAction implements LuckyAction {
             Constants.LOG.warn("spawn_mobs: unknown entity id '{}', skipping", entityId);
             return null;
         }
-        Entity entity = type.get().create(serverLevel);
+        Entity entity = type.get().create(serverLevel, EntitySpawnReason.EVENT);
         if (entity == null) {
             Constants.LOG.warn("spawn_mobs: entity '{}' could not be created, skipping", entityId);
         }
@@ -151,7 +151,7 @@ public final class SpawnMobsAction implements LuckyAction {
 
     private static void applyCommon(@Nullable String nbtString, @Nullable String name, boolean nameVisible, boolean isBaby, boolean randomize, Entity entity, ServerLevel serverLevel, Vec3 pos) {
         if (randomize && entity instanceof Mob mob) {
-            mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(PosHelper.parseVec3d(pos)), MobSpawnType.NATURAL, null);
+            mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(PosHelper.parseVec3d(pos)), EntitySpawnReason.NATURAL, null);
         }
 
         CompoundTag tag = parseNbt(nbtString);

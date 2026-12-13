@@ -54,13 +54,14 @@ public final class NeoForgeAddonLoader {
 
                 event.register(Registries.BLOCK, id, () -> new NeoForgeLuckyBlock(
                         BlockBehaviour.Properties.of()
+                                .setId(ResourceKey.create(Registries.BLOCK, id))
                                 .mapColor(MapColor.COLOR_PINK)
                                 .strength(properties.strengthOrDefault())
                                 .explosionResistance(properties.explosionResistanceOrDefault()),
                         eventPackGroupName, definition.supportsLuckModifiers(), definition.allowsLuckyValue()
                 ));
 
-                Holder<Block> holder = BuiltInRegistries.BLOCK.getHolderOrThrow(ResourceKey.create(Registries.BLOCK, id));
+                Holder<Block> holder = BuiltInRegistries.BLOCK.getOrThrow(ResourceKey.create(Registries.BLOCK, id));
                 REGISTERED_BLOCKS.put(definition, holder);
                 Constants.LOG.info("[Addon] Registered block {}", id);
             }
@@ -75,7 +76,9 @@ public final class NeoForgeAddonLoader {
             if (BuiltInRegistries.ITEM.containsKey(id)) {
                 throw new IllegalStateException("[Addon] Item " + id + " conflicts with an already registered item");
             }
-            event.register(Registries.ITEM, id, () -> new LuckyBlockItem(blockHolder.value(), new Item.Properties()));
+            event.register(Registries.ITEM, id, () -> new LuckyBlockItem(blockHolder.value(), new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, id))
+                    .useBlockDescriptionPrefix()));
             Constants.LOG.info("[Addon] Registered item {}", id);
         }
         registeredManifest = plannedManifest;

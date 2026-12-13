@@ -27,7 +27,7 @@ public final class GivePotionEffectsAction implements LuckyAction {
     }
 
     private static void givePotionEffect(Player player, String effectId, int duration, int amplifier) {
-        Optional<Holder.Reference<MobEffect>> effectOptional = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(effectId));
+        Optional<Holder.Reference<MobEffect>> effectOptional = BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(effectId));
         if (effectOptional.isPresent()) {
             Holder.Reference<MobEffect> effect = effectOptional.get();
             player.addEffect(new MobEffectInstance(effect, duration, amplifier, false, true));

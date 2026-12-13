@@ -126,7 +126,7 @@ public final class ActionSupport {
             return null;
         }
 
-        Block block = BuiltInRegistries.BLOCK.get(id);
+        Block block = BuiltInRegistries.BLOCK.getValue(id);
         if (block == Blocks.AIR && !"minecraft:air".equals(id.toString())) {
             Constants.LOG.warn("Unknown block id '{}', skipping", blockId);
             return null;

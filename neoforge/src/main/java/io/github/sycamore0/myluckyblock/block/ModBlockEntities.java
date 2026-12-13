@@ -25,7 +25,7 @@ public class ModBlockEntities {
             for (Holder<Block> blockHolder : NeoForgeAddonLoader.getAddonBlocks()) {
                 blocks.add(blockHolder.value());
             }
-            return BlockEntityType.Builder.of(LuckyBlockEntity::new, blocks.toArray(Block[]::new)).build(null);
+            return new BlockEntityType<>(LuckyBlockEntity::new, blocks.toArray(Block[]::new));
         });
 
         LuckyBlockEntity.setTypeSupplier(LUCKY_BLOCK);

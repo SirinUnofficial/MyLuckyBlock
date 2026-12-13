@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.profiling.ProfilerFiller;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Reader;
@@ -32,15 +31,10 @@ public class LuckyEventsReloadListener implements PreparableReloadListener, ILuc
     }
 
     @Override
-    public @NotNull CompletableFuture<Void> reload(PreparationBarrier preparationBarrier, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller prepProfilerFiller, @NotNull ProfilerFiller reloadProfilerFiller, @NotNull Executor bgExecutor, @NotNull Executor gameExecutor) {
+    public @NotNull CompletableFuture<Void> reload(PreparationBarrier preparationBarrier, @NotNull ResourceManager resourceManager, @NotNull Executor bgExecutor, @NotNull Executor gameExecutor) {
         return CompletableFuture.supplyAsync(() -> {
-            prepProfilerFiller.startTick();
-
             Set<String> disabled = loadDisabled(resourceManager);
-            Map<String, List<EventPack>> eventsMap = loadEvents(resourceManager, disabled);
-
-            prepProfilerFiller.endTick();
-            return eventsMap;
+            return loadEvents(resourceManager, disabled);
         }, bgExecutor).thenCompose(preparationBarrier::wait).thenAcceptAsync(res -> {
             packsByGroup = res;
             onReload.run();

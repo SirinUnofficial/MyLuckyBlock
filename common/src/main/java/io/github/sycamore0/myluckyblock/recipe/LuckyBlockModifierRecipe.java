@@ -6,7 +6,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.sycamore0.myluckyblock.block.LuckyBlock;
 import io.github.sycamore0.myluckyblock.block.LuckyBlockData;
-import io.github.sycamore0.myluckyblock.block.ModBlocksCommon;
 import io.github.sycamore0.myluckyblock.component.ModDataComponentsCommon;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -83,13 +82,8 @@ public record LuckyBlockModifierRecipe(List<Modifier> modifiers) implements Craf
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    public @NotNull ItemStack getResultItem(@NotNull HolderLookup.Provider registries) {
-        return new ItemStack(ModBlocksCommon.luckyBlock().asItem());
+    public @NotNull PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
     }
 
     @Override
@@ -111,7 +105,8 @@ public record LuckyBlockModifierRecipe(List<Modifier> modifiers) implements Craf
 
     public record Modifier(Ingredient ingredient, int luckDelta) {
         private static final MapCodec<Modifier> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-                Ingredient.CODEC_NONEMPTY.fieldOf("modifier").forGetter(Modifier::ingredient),
+                Codec.withAlternative(Ingredient.CODEC, Ingredient.CODEC.fieldOf("item").codec())
+                        .fieldOf("modifier").forGetter(Modifier::ingredient),
                 Codec.INT.fieldOf("delta").forGetter(Modifier::luckDelta)
         ).apply(inst, Modifier::new));
 
