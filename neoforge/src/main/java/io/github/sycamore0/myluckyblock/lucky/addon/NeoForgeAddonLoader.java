@@ -13,8 +13,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -24,7 +22,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public final class NeoForgeAddonLoader {
     private static final Map<AddonLuckyBlockDefinition, Holder<Block>> REGISTERED_BLOCKS = new LinkedHashMap<>();
     private static AddonManifest plannedManifest = AddonManifest.EMPTY;
@@ -33,7 +30,6 @@ public final class NeoForgeAddonLoader {
     private NeoForgeAddonLoader() {
     }
 
-    @SubscribeEvent
     public static void onRegister(RegisterEvent event) {
         if (event.getRegistryKey().equals(Registries.BLOCK)) {
             registerBlocks(event);

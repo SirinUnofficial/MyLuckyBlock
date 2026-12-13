@@ -1,10 +1,11 @@
 package io.github.sycamore0.myluckyblock.event;
 
+import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.event.listener.LuckyEventsReloadListener;
 import io.github.sycamore0.myluckyblock.lucky.LuckyEventDataManager;
 import net.minecraft.server.ReloadableServerResources;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
@@ -16,9 +17,9 @@ public class ModEventHandlers {
     private static final Map<ReloadableServerResources, LuckyEventDataManager> PENDING_MANAGERS = Collections.synchronizedMap(new WeakHashMap<>());
 
     @SubscribeEvent
-    public static void onAddReloadListeners(AddReloadListenerEvent event) {
+    public static void onAddReloadListeners(AddServerReloadListenersEvent event) {
         LuckyEventsReloadListener listener = new LuckyEventsReloadListener();
-        event.addListener(listener);
+        event.addListener(Constants.DATA_LOADER_ID, listener);
         PENDING_MANAGERS.put(event.getServerResources(), new LuckyEventDataManager(listener));
     }
 
