@@ -4,7 +4,7 @@ import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.config.AddonLimits;
 import io.github.sycamore0.myluckyblock.config.ConfigManager;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -51,12 +51,12 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
         return CACHE.computeIfAbsent(addonsDir.toAbsolutePath().normalize(), AddonSource::scanUncached);
     }
 
-    public static List<AddonSource> forRegistration(Path addonsDir, ResourceLocation builtInId) {
+    public static List<AddonSource> forRegistration(Path addonsDir, Identifier builtInId) {
         List<AddonSource> sources = new ArrayList<>();
         for (AddonSource source : scan(addonsDir)) {
             List<AddonLuckyBlockDefinition> definitions = new ArrayList<>();
             for (AddonLuckyBlockDefinition definition : source.definitions()) {
-                ResourceLocation id = ResourceLocation.parse(definition.id());
+                Identifier id = Identifier.parse(definition.id());
                 if (id.equals(builtInId) || BuiltInRegistries.BLOCK.containsKey(id) || BuiltInRegistries.ITEM.containsKey(id)) {
                     Constants.LOG.warn("[Addon] Block or item {} already registered or reserved, ignoring {}", id, source.fileName());
                     continue;
@@ -96,7 +96,7 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
 
         archives.sort(Comparator.comparing(file -> file.getFileName().toString()));
 
-        Set<ResourceLocation> seenIds = new HashSet<>();
+        Set<Identifier> seenIds = new HashSet<>();
         int maxAddons = AddonLimits.HARD_MAX_ADDONS;
         List<AddonSource> sources = new ArrayList<>(Math.min(archives.size(), maxAddons));
         for (Path archive : archives) {
@@ -113,7 +113,7 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
         return List.copyOf(sources);
     }
 
-    private static AddonSource read(Path archive, Set<ResourceLocation> seenIds) {
+    private static AddonSource read(Path archive, Set<Identifier> seenIds) {
         String fileName = archive.getFileName().toString();
         try {
             long maxArchiveBytes = AddonLimits.ARCHIVE_BYTES;
@@ -191,7 +191,7 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
                 || path.startsWith(DATA_DIR);
     }
 
-    private static List<AddonLuckyBlockDefinition> readDefinitions(ZipFile zipFile, String rootPrefix, String fileName, Set<ResourceLocation> seenIds) {
+    private static List<AddonLuckyBlockDefinition> readDefinitions(ZipFile zipFile, String rootPrefix, String fileName, Set<Identifier> seenIds) {
         String prefix = rootPrefix + LUCKY_DIR;
         int maxBlocks = AddonLimits.HARD_MAX_BLOCK_IDS;
         List<AddonLuckyBlockDefinition> definitions = new ArrayList<>();
@@ -225,7 +225,7 @@ public record AddonSource(Path path, String fileName, String rootPrefix, boolean
                 Constants.LOG.warn("[Addon] Skipping invalid definition {}:{}", fileName, relative);
                 continue;
             }
-            ResourceLocation id = ResourceLocation.tryParse(definition.id());
+            Identifier id = Identifier.tryParse(definition.id());
             if (id == null) {
                 Constants.LOG.warn("[Addon] Invalid block id '{}' in {}:{}", definition.id(), fileName, relative);
                 continue;

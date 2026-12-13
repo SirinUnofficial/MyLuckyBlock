@@ -5,7 +5,7 @@ import io.github.sycamore0.myluckyblock.lucky.EventType;
 import io.github.sycamore0.myluckyblock.lucky.reader.DisabledDataReader;
 import io.github.sycamore0.myluckyblock.lucky.reader.EventPack;
 import io.github.sycamore0.myluckyblock.lucky.reader.EventDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -44,7 +44,7 @@ public class LuckyEventsReloadListener implements PreparableReloadListener, ILuc
 
     private Set<String> loadDisabled(ResourceManager manager) {
         Set<String> disabledPackSet = new HashSet<>();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, Constants.DISABLED_DATA_PATH);
+        Identifier id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, Constants.DISABLED_DATA_PATH);
 
         List<Resource> resources = manager.getResourceStack(id);
 

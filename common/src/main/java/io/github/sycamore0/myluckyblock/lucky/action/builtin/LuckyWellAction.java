@@ -15,7 +15,7 @@ import io.github.sycamore0.myluckyblock.lucky.action.spec.LuckyWellSpec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -179,7 +179,7 @@ public final class LuckyWellAction implements LuckyAction {
         if (blockId == null || blockId.isBlank()) {
             return null;
         }
-        ResourceLocation id = ResourceLocation.tryParse(blockId);
+        Identifier id = Identifier.tryParse(blockId);
         if (id == null) {
             return null;
         }

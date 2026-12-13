@@ -18,7 +18,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.Nullable;
@@ -72,7 +72,7 @@ public class NbtHelper {
 
     public static ParticleOptions parseParticleOptions(HolderLookup.Provider registries, String particleSpec) throws CommandSyntaxException {
         StringReader reader = new StringReader(particleSpec);
-        ResourceLocation id = ResourceLocation.read(reader);
+        Identifier id = Identifier.read(reader);
         ResourceKey<ParticleType<?>> key = ResourceKey.create(Registries.PARTICLE_TYPE, id);
         ParticleType<?> particleType = registries.lookupOrThrow(Registries.PARTICLE_TYPE).get(key)
                 .orElseThrow(() -> UNKNOWN_PARTICLE.createWithContext(reader, id))

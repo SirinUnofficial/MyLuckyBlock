@@ -6,7 +6,7 @@ import io.github.sycamore0.myluckyblock.lucky.reader.DisabledDataReader;
 import io.github.sycamore0.myluckyblock.lucky.reader.EventPack;
 import io.github.sycamore0.myluckyblock.lucky.reader.EventDefinition;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -19,7 +19,7 @@ public class LuckyEventsReloadListener implements SimpleSynchronousResourceReloa
     private volatile Runnable onReload = () -> {};
 
     @Override
-    public ResourceLocation getFabricId() {
+    public Identifier getFabricId() {
         return Constants.DATA_LOADER_ID;
     }
 
@@ -37,7 +37,7 @@ public class LuckyEventsReloadListener implements SimpleSynchronousResourceReloa
 
     private Set<String> loadDisabled(ResourceManager manager) {
         Set<String> disabledPackSet = new HashSet<>();
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, Constants.DISABLED_DATA_PATH);
+        Identifier id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, Constants.DISABLED_DATA_PATH);
 
         List<Resource> resources = manager.getResourceStack(id);
 

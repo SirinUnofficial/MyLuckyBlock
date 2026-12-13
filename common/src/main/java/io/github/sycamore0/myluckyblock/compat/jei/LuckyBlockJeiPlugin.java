@@ -16,7 +16,7 @@ import mezz.jei.common.Internal;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,8 +34,8 @@ import java.util.List;
 @JeiPlugin
 public class LuckyBlockJeiPlugin implements IModPlugin {
     @Override
-    public ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, ModRecipesCommon.ID);
+    public Identifier getPluginUid() {
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, ModRecipesCommon.ID);
     }
 
     @Override
@@ -78,7 +78,7 @@ public class LuckyBlockJeiPlugin implements IModPlugin {
                     List<Ingredient> ingredients = List.of(luckyBlock, modifier.ingredient());
                     ItemStack result = LuckyBlockModifierRecipe.applyLuck(luckyStack, modifier.luckDelta());
                     ShapelessRecipe example = new ShapelessRecipe("", CraftingBookCategory.MISC, result, ingredients);
-                    ResourceLocation id = holder.id().location().withSuffix("/jei/" + exampleIndex++);
+                    Identifier id = holder.id().identifier().withSuffix("/jei/" + exampleIndex++);
                     examples.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), example));
                 }
             }

@@ -10,7 +10,7 @@ import io.github.sycamore0.myluckyblock.utils.helper.NbtHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
@@ -122,9 +122,9 @@ public final class ActionSupport {
             }
         }
 
-        ResourceLocation id;
+        Identifier id;
         try {
-            id = ResourceLocation.parse(rawId.trim());
+            id = Identifier.parse(rawId.trim());
         } catch (Exception e) {
             Constants.LOG.warn("Invalid block id '{}': {}", blockId, e.getMessage());
             return null;

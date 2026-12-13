@@ -5,7 +5,7 @@ import io.github.sycamore0.myluckyblock.config.ConfigManager;
 import io.github.sycamore0.myluckyblock.lucky.addon.AddonSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
@@ -36,7 +36,7 @@ public class BuiltinPacks {
 
     private static void addBuiltInDataPack(AddPackFindersEvent event, String packName, boolean defaultEnabled) {
         event.addPackFinders(
-                ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "datapacks/" + packName),
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "datapacks/" + packName),
                 PackType.SERVER_DATA,
                 Component.translatable("pack.name." + packName),
                 PackSource.create(decorateWithSource("pack.source.builtin"), defaultEnabled),

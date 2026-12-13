@@ -8,7 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -44,7 +44,7 @@ public final class NeoForgeAddonLoader {
         plannedManifest = AddonManifest.create(sources);
         for (AddonSource source : sources) {
             for (AddonLuckyBlockDefinition definition : source.definitions()) {
-                ResourceLocation id = ResourceLocation.parse(definition.id());
+                Identifier id = Identifier.parse(definition.id());
                 AddonLuckyBlockDefinition.Properties properties = definition.propertiesOrDefault();
                 String eventPackGroupName = definition.eventPackGroupNameOrDefault(Constants.EVENT_PACK_GROUP_NAME);
 
@@ -68,7 +68,7 @@ public final class NeoForgeAddonLoader {
         for (Map.Entry<AddonLuckyBlockDefinition, Holder<Block>> entry : REGISTERED_BLOCKS.entrySet()) {
             AddonLuckyBlockDefinition def = entry.getKey();
             Holder<Block> blockHolder = entry.getValue();
-            ResourceLocation id = ResourceLocation.parse(def.id());
+            Identifier id = Identifier.parse(def.id());
             if (BuiltInRegistries.ITEM.containsKey(id)) {
                 throw new IllegalStateException("[Addon] Item " + id + " conflicts with an already registered item");
             }

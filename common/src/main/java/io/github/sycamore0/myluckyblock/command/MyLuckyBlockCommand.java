@@ -24,7 +24,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
@@ -46,7 +46,7 @@ public class MyLuckyBlockCommand {
         dispatcher.register(
                 Commands.literal("myluckyblock")
                         .then(Commands.literal("debug")
-                                .requires(src -> src.hasPermission(2))
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                 .then(Commands.argument("fullEventPackId", StringArgumentType.string())
                                         .suggests((ctx, builder) -> {
                                             LuckyEventDataManager eventManager = LuckyBlockTrigger.manager;
@@ -71,11 +71,11 @@ public class MyLuckyBlockCommand {
                                                 .executes(MyLuckyBlockCommand::execute))))
 
                         .then(Commands.literal("list")
-                                .requires(src -> src.hasPermission(1))
+                                .requires(Commands.hasPermission(Commands.LEVEL_MODERATORS))
                                 .executes(MyLuckyBlockCommand::executeList))
 
                         .then(Commands.literal("addons")
-                                .requires(src -> src.hasPermission(1))
+                                .requires(Commands.hasPermission(Commands.LEVEL_MODERATORS))
                                 .executes(MyLuckyBlockCommand::executeAddons))
         );
     }
@@ -111,9 +111,9 @@ public class MyLuckyBlockCommand {
         Component triggered = Component.translatable("commands.myluckyblock.triggered", fullEventPackId, eventId);
         source.sendSuccess(() -> triggered, true);
         if (player != null) {
-            Constants.LOG.info("[DEBUG]Triggered event {}:{} at {} in {} by {}", fullEventPackId, eventId, pos, serverLevel.dimension().location(), player.getName());
+            Constants.LOG.info("[DEBUG]Triggered event {}:{} at {} in {} by {}", fullEventPackId, eventId, pos, serverLevel.dimension().identifier(), player.getName());
         } else {
-            Constants.LOG.info("[DEBUG]Triggered event {}:{} at {} in {}", fullEventPackId, eventId, pos, serverLevel.dimension().location());
+            Constants.LOG.info("[DEBUG]Triggered event {}:{} at {} in {}", fullEventPackId, eventId, pos, serverLevel.dimension().identifier());
         }
         return 1;
     }
@@ -192,7 +192,7 @@ public class MyLuckyBlockCommand {
     }
 
     private static boolean isBlockRegistered(String blockId) {
-        ResourceLocation id = ResourceLocation.tryParse(blockId);
+        Identifier id = Identifier.tryParse(blockId);
         return id != null && BuiltInRegistries.BLOCK.containsKey(id);
     }
 

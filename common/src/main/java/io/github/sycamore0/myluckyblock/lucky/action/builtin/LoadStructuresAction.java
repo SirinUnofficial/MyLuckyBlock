@@ -8,7 +8,7 @@ import io.github.sycamore0.myluckyblock.lucky.action.LuckyActions;
 import io.github.sycamore0.myluckyblock.lucky.action.spec.LoadStructureSpec;
 import io.github.sycamore0.myluckyblock.utils.helper.PosHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -28,7 +28,7 @@ public final class LoadStructuresAction implements LuckyAction {
 
     private static void loadStructure(ServerLevel serverLevel, BlockPos pos, String namespace, String structureName) {
         StructureTemplateManager manager = serverLevel.getStructureManager();
-        ResourceLocation structureId = structureName.indexOf(':') >= 0 ? ResourceLocation.tryParse(structureName) : ResourceLocation.tryBuild(namespace, structureName);
+        Identifier structureId = structureName.indexOf(':') >= 0 ? Identifier.tryParse(structureName) : Identifier.tryBuild(namespace, structureName);
 
         if (structureId == null) {
             Constants.LOG.error("Invalid structure id '{}' (namespace '{}'), skipping", structureName, namespace);

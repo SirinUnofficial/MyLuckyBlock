@@ -15,7 +15,7 @@ import io.github.sycamore0.myluckyblock.utils.helper.PosHelper;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
@@ -65,7 +65,7 @@ public final class SpawnMobsAction implements LuckyAction {
         if (entityId == null || entityId.isBlank()) {
             return;
         }
-        ResourceLocation id = ResourceLocation.tryParse(entityId);
+        Identifier id = Identifier.tryParse(entityId);
         if (id == null) {
             Constants.LOG.warn("spawn_mobs: invalid entity id '{}' at depth {}", entityId, depth);
         } else if (BuiltInRegistries.ENTITY_TYPE.getOptional(id).isEmpty()) {
@@ -134,7 +134,7 @@ public final class SpawnMobsAction implements LuckyAction {
             Constants.LOG.warn("spawn_mobs: entry has no entity id, skipping");
             return null;
         }
-        ResourceLocation id = ResourceLocation.tryParse(entityId);
+        Identifier id = Identifier.tryParse(entityId);
         if (id == null) {
             Constants.LOG.warn("spawn_mobs: invalid entity id '{}', skipping", entityId);
             return null;

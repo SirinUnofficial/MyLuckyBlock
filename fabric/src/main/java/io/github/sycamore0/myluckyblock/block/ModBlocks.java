@@ -6,7 +6,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -18,7 +18,7 @@ public class ModBlocks {
     public static final Block MY_LUCKY_BLOCK;
 
     static {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, MY_LUCKY_BLOCK_ID);
+        Identifier id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, MY_LUCKY_BLOCK_ID);
         MY_LUCKY_BLOCK = register(id, new LuckyBlock(BlockBehaviour.Properties.of()
                 .setId(ResourceKey.create(Registries.BLOCK, id))
                 .mapColor(MapColor.COLOR_PINK)
@@ -27,13 +27,13 @@ public class ModBlocks {
         ModBlocksCommon.setLuckyBlock(() -> MY_LUCKY_BLOCK);
     }
 
-    public static <T extends Block> T register(ResourceLocation id, T block) {
+    public static <T extends Block> T register(Identifier id, T block) {
         Registry.register(BuiltInRegistries.BLOCK, id, block);
         registerBlockItem(id, block);
         return block;
     }
 
-    public static void registerBlockItem(ResourceLocation id, Block block) {
+    public static void registerBlockItem(Identifier id, Block block) {
         Item.Properties properties = new Item.Properties()
                 .setId(ResourceKey.create(Registries.ITEM, id))
                 .useBlockDescriptionPrefix();

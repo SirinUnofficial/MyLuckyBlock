@@ -9,7 +9,7 @@ import io.github.sycamore0.myluckyblock.lucky.action.spec.PlaySoundSpec;
 import io.github.sycamore0.myluckyblock.utils.helper.PosHelper;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -34,7 +34,7 @@ public final class PlaySoundsAction implements LuckyAction {
     public void validate(JsonObject step) {
         for (PlaySoundSpec spec : LuckyActions.spec(step, PlaySoundSpec.class)) {
             String soundId = spec.getId();
-            ResourceLocation key = soundId == null ? null : ResourceLocation.tryParse(soundId);
+            Identifier key = soundId == null ? null : Identifier.tryParse(soundId);
             if (key == null || !BuiltInRegistries.SOUND_EVENT.containsKey(key)) {
                 Constants.LOG.warn("Unknown sound id '{}' in 'play_sounds'.", soundId);
             }
@@ -51,7 +51,7 @@ public final class PlaySoundsAction implements LuckyAction {
             return;
         }
 
-        ResourceLocation key = ResourceLocation.tryParse(soundId);
+        Identifier key = Identifier.tryParse(soundId);
         if (key == null || !BuiltInRegistries.SOUND_EVENT.containsKey(key)) {
             Constants.LOG.error("Unknown sound id '{}', skipping 'play_sounds' entry.", soundId);
             return;
@@ -79,15 +79,11 @@ public final class PlaySoundsAction implements LuckyAction {
             return;
         }
 
-        if (pos == null) {
-            player.playNotifySound(soundEvent, soundCategory, spec.getVolume(), spec.getPitch());
-            return;
-        }
-
         if (player instanceof ServerPlayer serverPlayer) {
+            Vec3 soundPos = pos == null ? player.position() : pos;
             serverPlayer.connection.send(new ClientboundSoundPacket(
                     BuiltInRegistries.SOUND_EVENT.wrapAsHolder(soundEvent),
-                    soundCategory, pos.x, pos.y, pos.z,
+                    soundCategory, soundPos.x, soundPos.y, soundPos.z,
                     spec.getVolume(), spec.getPitch(), serverLevel.getRandom().nextLong()));
         }
     }

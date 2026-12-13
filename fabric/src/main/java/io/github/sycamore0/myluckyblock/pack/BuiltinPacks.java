@@ -2,29 +2,29 @@ package io.github.sycamore0.myluckyblock.pack;
 
 import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.config.ConfigManager;
-import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
-import net.fabricmc.fabric.impl.resource.loader.ResourceManagerHelperImpl;
+import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
+import net.fabricmc.fabric.impl.resource.ResourceLoaderImpl;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class BuiltinPacks {
     private static final ModContainer MOD_CONTAINER = FabricLoader.getInstance()
             .getModContainer(Constants.MOD_ID)
             .orElseThrow(() -> new RuntimeException("Mod " + Constants.MOD_ID + " not found"));
 
-    private static ResourceLocation locate(String path) {
-        return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, path);
+    private static Identifier locate(String path) {
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, path);
     }
 
     private static void addBuiltInDataPack(String packName, boolean defaultEnabled) {
-        ResourceManagerHelperImpl.registerBuiltinResourcePack(
+        ResourceLoaderImpl.registerBuiltinPack(
                 locate(packName),
                 "datapacks/" + packName,
                 MOD_CONTAINER,
                 Component.translatable("pack.name." + packName),
-                defaultEnabled ? ResourcePackActivationType.DEFAULT_ENABLED : ResourcePackActivationType.NORMAL
+                defaultEnabled ? PackActivationType.DEFAULT_ENABLED : PackActivationType.NORMAL
         );
     }
 

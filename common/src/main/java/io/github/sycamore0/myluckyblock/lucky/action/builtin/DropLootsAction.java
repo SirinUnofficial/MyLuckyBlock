@@ -8,7 +8,7 @@ import io.github.sycamore0.myluckyblock.lucky.action.spec.DropLootsSpec;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +27,7 @@ public final class DropLootsAction implements LuckyAction {
     }
 
     private static void dropLoots(ServerLevel serverLevel, Vec3 pos, String lootTableId, long seed) {
-        ResourceKey<LootTable> lootTableResourceKey = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(lootTableId));
+        ResourceKey<LootTable> lootTableResourceKey = ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(lootTableId));
         LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(lootTableResourceKey);
         LootParams params = new LootParams.Builder(serverLevel).withParameter(LootContextParams.ORIGIN, pos)
                 .create(LootContextParamSets.COMMAND);

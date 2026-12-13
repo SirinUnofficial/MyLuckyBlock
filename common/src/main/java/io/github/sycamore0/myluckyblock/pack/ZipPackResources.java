@@ -2,7 +2,7 @@ package io.github.sycamore0.myluckyblock.pack;
 
 import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.config.AddonLimits;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -122,7 +122,7 @@ public final class ZipPackResources extends AbstractPackResources {
     }
 
     @Override
-    public IoSupplier<InputStream> getResource(PackType type, ResourceLocation id) {
+    public IoSupplier<InputStream> getResource(PackType type, Identifier id) {
         return lookup(type.getDirectory() + "/" + id.getNamespace() + "/" + id.getPath());
     }
 
@@ -134,7 +134,7 @@ public final class ZipPackResources extends AbstractPackResources {
             String name = entry.getKey();
             if (!name.startsWith(filter)) continue;
 
-            ResourceLocation id = ResourceLocation.tryBuild(namespace, name.substring(namespacePrefix.length()));
+            Identifier id = Identifier.tryBuild(namespace, name.substring(namespacePrefix.length()));
             if (id == null) {
                 Constants.LOG.warn("[Addon] Skipping invalid resource path {}", name);
                 continue;

@@ -6,7 +6,7 @@ import io.github.sycamore0.myluckyblock.block.ModBlocks;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -27,12 +27,12 @@ public final class FabricAddonLoader {
         scanned = true;
 
         Path addonsDir = FabricLoader.getInstance().getConfigDir().resolve(Constants.ADDONS_PATH);
-        ResourceLocation builtInId = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, ModBlocks.MY_LUCKY_BLOCK_ID);
+        Identifier builtInId = Identifier.fromNamespaceAndPath(Constants.MOD_ID, ModBlocks.MY_LUCKY_BLOCK_ID);
         List<AddonSource> sources = AddonSource.forRegistration(addonsDir, builtInId);
         AddonManifest startupManifest = AddonManifest.create(sources);
         for (AddonSource source : sources) {
             for (AddonLuckyBlockDefinition definition : source.definitions()) {
-                ResourceLocation id = ResourceLocation.parse(definition.id());
+                Identifier id = Identifier.parse(definition.id());
                 registerBlock(definition, id);
                 Constants.LOG.info("[Addon] Registered block {} from {}", id, source.fileName());
             }
@@ -42,7 +42,7 @@ public final class FabricAddonLoader {
         Constants.LOG.info("[Addon] Registered {} lucky block(s) from addon archives", ADDON_BLOCKS.size());
     }
 
-    private static void registerBlock(AddonLuckyBlockDefinition def, ResourceLocation id) {
+    private static void registerBlock(AddonLuckyBlockDefinition def, Identifier id) {
         AddonLuckyBlockDefinition.Properties p = def.propertiesOrDefault();
         String group = def.eventPackGroupNameOrDefault(Constants.EVENT_PACK_GROUP_NAME);
 

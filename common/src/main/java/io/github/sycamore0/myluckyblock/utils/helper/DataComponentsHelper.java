@@ -14,7 +14,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
@@ -46,7 +46,7 @@ public class DataComponentsHelper {
     private static void applyComponent(ItemStack itemStack, String key, JsonElement value, RegistryOps<JsonElement> ops) {
         boolean remove = key.startsWith("!");
         String idString = remove ? key.substring(1) : key;
-        ResourceLocation id = ResourceLocation.tryParse(idString);
+        Identifier id = Identifier.tryParse(idString);
         DataComponentType<?> type = id == null ? null : BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(id);
         if (type == null) {
             Constants.LOG.warn("Unknown data component '{}', ignoring", key);

@@ -9,7 +9,7 @@ import io.github.sycamore0.myluckyblock.lucky.action.spec.ExecuteCommandSpec;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
+import net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock;
 import net.minecraft.world.phys.Vec3;
 
 public final class ExecuteCommandsAction implements LuckyAction {

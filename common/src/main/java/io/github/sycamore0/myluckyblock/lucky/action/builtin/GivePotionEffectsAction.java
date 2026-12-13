@@ -7,7 +7,7 @@ import io.github.sycamore0.myluckyblock.lucky.action.LuckyActions;
 import io.github.sycamore0.myluckyblock.lucky.action.spec.GivePotionEffectSpec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
@@ -27,7 +27,7 @@ public final class GivePotionEffectsAction implements LuckyAction {
     }
 
     private static void givePotionEffect(Player player, String effectId, int duration, int amplifier) {
-        Optional<Holder.Reference<MobEffect>> effectOptional = BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(effectId));
+        Optional<Holder.Reference<MobEffect>> effectOptional = BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(effectId));
         if (effectOptional.isPresent()) {
             Holder.Reference<MobEffect> effect = effectOptional.get();
             player.addEffect(new MobEffectInstance(effect, duration, amplifier, false, true));
