@@ -17,9 +17,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -160,7 +162,9 @@ public final class SpawnMobsAction implements LuckyAction {
             tag.remove("Pos");
             tag.remove("Motion");
             tag.remove("UUID");
-            entity.load(tag);
+            try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(entity.problemPath(), Constants.LOG)) {
+                entity.load(TagValueInput.create(reporter, serverLevel.registryAccess(), tag));
+            }
         }
 
         if (entity instanceof Mob mob) {

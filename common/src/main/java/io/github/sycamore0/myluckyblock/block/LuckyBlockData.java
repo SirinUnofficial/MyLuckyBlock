@@ -3,13 +3,12 @@ package io.github.sycamore0.myluckyblock.block;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.sycamore0.myluckyblock.component.ModDataComponentsCommon;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,30 +72,20 @@ public record LuckyBlockData(int luckyValue, boolean isLimitedOutcomes, List<Str
         return luckyBlockData != null ? luckyBlockData : DEFAULT;
     }
 
-    public static LuckyBlockData fromTag(CompoundTag compoundTag) {
-        if (compoundTag == null || compoundTag.isEmpty()) return DEFAULT;
-        int luckyValue = compoundTag.getIntOr(NBT_LUCKY_VALUE, 0);
-        boolean isLimitedOutcomes = compoundTag.getBooleanOr(NBT_IS_LIMITED_OUTCOMES, false);
-        List<String> parsedOutcomes = List.of();
-        if (compoundTag.contains(NBT_LIMITED_OUTCOMES)) {
-            ListTag nbtOutcomes = compoundTag.getListOrEmpty(NBT_LIMITED_OUTCOMES);
-            List<String> tmp = new ArrayList<>(nbtOutcomes.size());
-            for (int i = 0; i < nbtOutcomes.size(); i++) nbtOutcomes.getString(i).ifPresent(tmp::add);
-            parsedOutcomes = List.copyOf(tmp);
-        }
+    public static LuckyBlockData fromInput(ValueInput input) {
+        int luckyValue = input.getIntOr(NBT_LUCKY_VALUE, 0);
+        boolean isLimitedOutcomes = input.getBooleanOr(NBT_IS_LIMITED_OUTCOMES, false);
+        List<String> parsedOutcomes = new ArrayList<>();
+        for (String outcome : input.listOrEmpty(NBT_LIMITED_OUTCOMES, Codec.STRING)) parsedOutcomes.add(outcome);
         return new LuckyBlockData(luckyValue, isLimitedOutcomes, parsedOutcomes);
     }
 
-    public CompoundTag toTag() {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putInt(NBT_LUCKY_VALUE, luckyValue);
-        compoundTag.putBoolean(NBT_IS_LIMITED_OUTCOMES, isLimitedOutcomes);
+    public void save(ValueOutput output) {
+        output.putInt(NBT_LUCKY_VALUE, luckyValue);
+        output.putBoolean(NBT_IS_LIMITED_OUTCOMES, isLimitedOutcomes);
         if (!limitedOutcomes.isEmpty()) {
-            ListTag outcome = new ListTag();
-            for (String o : limitedOutcomes) outcome.add(StringTag.valueOf(o));
-            compoundTag.put(NBT_LIMITED_OUTCOMES, outcome);
+            output.store(NBT_LIMITED_OUTCOMES, Codec.STRING.listOf(), limitedOutcomes);
         }
-        return compoundTag;
     }
 
     public boolean isEmpty() {

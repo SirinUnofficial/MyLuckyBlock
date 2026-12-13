@@ -12,12 +12,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -86,7 +88,9 @@ public final class ActionSupport {
                 nbt = null;
             }
             if (nbt != null) {
-                blockEntity.loadWithComponents(nbt, serverLevel.registryAccess());
+                try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(blockEntity.problemPath(), Constants.LOG)) {
+                    blockEntity.loadWithComponents(TagValueInput.create(reporter, serverLevel.registryAccess(), nbt));
+                }
             }
         }
 

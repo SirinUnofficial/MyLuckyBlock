@@ -35,15 +35,10 @@ repositories {
                 })
         filter { includeGroup('org.parchmentmc.data') }
     }
-    maven {
-        name = 'BlameJared'
-        url = 'https://maven.blamejared.com'
-        content { includeGroup('mezz.jei') }
-    }
 }
-dependencies {
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-common:${jei_version}"
+
+tasks.withType(JavaCompile).configureEach {
+    exclude '**/compat/jei/**'
 }
 
 // Declare capabilities on the outgoing configurations.
@@ -60,6 +55,7 @@ dependencies {
 }
 
 sourcesJar {
+    exclude '**/compat/jei/**'
     from(rootProject.file('LICENSE')) {
         rename { "${it}_${mod_name}" }
     }

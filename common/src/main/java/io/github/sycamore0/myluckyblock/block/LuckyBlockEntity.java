@@ -1,11 +1,11 @@
 package io.github.sycamore0.myluckyblock.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -57,17 +57,17 @@ public class LuckyBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag nbt, HolderLookup.@NotNull Provider registries) {
-        super.saveAdditional(nbt, registries);
+    protected void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
         LuckyBlockData luckyBlockData = toData();
         if (luckyBlockData.isEmpty()) return;
-        nbt.merge(luckyBlockData.toTag());
+        luckyBlockData.save(output);
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag nbt, HolderLookup.@NotNull Provider registries) {
-        super.loadAdditional(nbt, registries);
-        LuckyBlockData luckyBlockData = LuckyBlockData.fromTag(nbt);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
+        LuckyBlockData luckyBlockData = LuckyBlockData.fromInput(input);
         this.luckyValue = effectiveLuckyValue(luckyBlockData.luckyValue());
         this.limitedOutcomes = luckyBlockData.isLimitedOutcomes();
         this.outcomes = luckyBlockData.limitedOutcomes();

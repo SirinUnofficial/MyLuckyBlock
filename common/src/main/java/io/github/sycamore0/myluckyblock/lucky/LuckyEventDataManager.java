@@ -222,7 +222,7 @@ public class LuckyEventDataManager {
             String currentVersion;
             try {
                 currentVersion = modId.equals("minecraft")
-                        ? SharedConstants.getCurrentVersion().getName()
+                        ? SharedConstants.getCurrentVersion().name()
                         : Services.PLATFORM.getModVersion(modId);
             } catch (Exception e) {
                 Constants.LOG.error("Failed to get version for {}", modId, e);
