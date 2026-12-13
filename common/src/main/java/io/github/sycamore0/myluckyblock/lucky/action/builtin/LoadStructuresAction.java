@@ -27,7 +27,7 @@ public final class LoadStructuresAction implements LuckyAction {
     }
 
     private static void loadStructure(ServerLevel serverLevel, BlockPos pos, String namespace, String structureName) {
-        StructureTemplateManager manager = serverLevel.getStructureManager();
+        StructureTemplateManager manager = serverLevel.getStructureTemplateManager();
         Identifier structureId = structureName.indexOf(':') >= 0 ? Identifier.tryParse(structureName) : Identifier.tryBuild(namespace, structureName);
 
         if (structureId == null) {

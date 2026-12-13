@@ -3,8 +3,9 @@ package io.github.sycamore0.myluckyblock.pack;
 import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.config.AddonLimits;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.AbstractPackResources;
+import net.minecraft.server.packs.AbstractPackMetadataResources;
 import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackMetadataResources;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
@@ -23,10 +24,11 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-public final class ZipPackResources extends AbstractPackResources {
+public final class ZipPackResources extends AbstractPackMetadataResources implements PackResources {
     private final ZipFile zip;
     private final String rootPrefix;
     private final Map<String, ZipEntry> entries;
@@ -159,13 +161,13 @@ public final class ZipPackResources extends AbstractPackResources {
 
     public record Supplier(Path archive, String rootPrefix) implements Pack.ResourcesSupplier {
         @Override
-        public @NotNull PackResources openPrimary(@NotNull PackLocationInfo location) {
+        public @NotNull PackMetadataResources openMetadata(@NotNull PackLocationInfo location) {
             return open(location);
         }
 
         @Override
-        public @NotNull PackResources openFull(@NotNull PackLocationInfo location, Pack.@NotNull Metadata metadata) {
-            return open(location);
+        public @NotNull Stream<PackResources> openResources(@NotNull PackLocationInfo location, Pack.@NotNull Metadata metadata) {
+            return Stream.of(open(location));
         }
 
         private PackResources open(PackLocationInfo location) {

@@ -4,6 +4,7 @@ import io.github.sycamore0.myluckyblock.event.LuckyBlockTrigger;
 import io.github.sycamore0.myluckyblock.utils.helper.EnchantmentsHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -45,11 +46,9 @@ public class NeoForgeLuckyBlock extends LuckyBlock {
     }
 
     @Override
-    public void playerDestroy(@NotNull Level level, @NotNull Player player, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable BlockEntity blockEntity, @NotNull ItemStack tool) {
-        if (level instanceof ServerLevel serverLevel) {
-            LuckyBlockData data = LuckyBlockTrigger.getBlockData(blockEntity);
-            boolean silkTouch = EnchantmentsHelper.getEnchantmentLevel(tool, Enchantments.SILK_TOUCH) > 0;
-            LuckyBlockTrigger.trigger(serverLevel, player, pos, this, data, silkTouch);
-        }
+    public void playerDestroy(@NotNull ServerLevel level, @NotNull ServerPlayer player, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable BlockEntity blockEntity, @NotNull ItemStack tool) {
+        LuckyBlockData data = LuckyBlockTrigger.getBlockData(blockEntity);
+        boolean silkTouch = EnchantmentsHelper.getEnchantmentLevel(tool, Enchantments.SILK_TOUCH) > 0;
+        LuckyBlockTrigger.trigger(level, player, pos, this, data, silkTouch);
     }
 }
