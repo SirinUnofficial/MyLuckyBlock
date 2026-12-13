@@ -5,7 +5,7 @@ import io.github.sycamore0.myluckyblock.block.LuckyBlockData;
 import io.github.sycamore0.myluckyblock.block.ModBlocks;
 import io.github.sycamore0.myluckyblock.component.ModDataComponents;
 import io.github.sycamore0.myluckyblock.lucky.addon.FabricAddonLoader;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Block;
 import java.util.List;
 
 public class ModItemGroups {
-    public static final CreativeModeTab MYLUCKYBLOCK_GROUP = FabricItemGroup.builder()
+    public static final CreativeModeTab MYLUCKYBLOCK_GROUP = FabricCreativeModeTab.builder()
             .icon(() -> new ItemStack(ModBlocks.MY_LUCKY_BLOCK))
             .title(Component.translatableEscape("itemGroup.myluckyblock.myluckyblock_group"))
             .displayItems((context, entries) -> {

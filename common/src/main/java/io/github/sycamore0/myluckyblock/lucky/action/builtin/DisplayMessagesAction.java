@@ -6,17 +6,16 @@ import io.github.sycamore0.myluckyblock.lucky.action.LuckyAction;
 import io.github.sycamore0.myluckyblock.lucky.action.LuckyActions;
 import io.github.sycamore0.myluckyblock.lucky.action.spec.DisplayMessageSpec;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class DisplayMessagesAction implements LuckyAction {
     @Override
     public void execute(ActionContext context, JsonObject step) {
-        Player player = context.player();
-        if (player == null) {
+        if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
         for (DisplayMessageSpec message : LuckyActions.spec(step, DisplayMessageSpec.class)) {
-            player.displayClientMessage(Component.translatableEscape(message.getMsg()), message.getOverlay());
+            player.sendSystemMessage(Component.translatableEscape(message.getMsg()), message.getOverlay());
         }
     }
 }

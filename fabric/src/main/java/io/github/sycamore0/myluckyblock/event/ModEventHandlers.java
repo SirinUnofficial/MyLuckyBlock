@@ -1,12 +1,13 @@
 package io.github.sycamore0.myluckyblock.event;
 
+import io.github.sycamore0.myluckyblock.Constants;
 import io.github.sycamore0.myluckyblock.block.LuckyBlock;
 import io.github.sycamore0.myluckyblock.block.LuckyBlockData;
 import io.github.sycamore0.myluckyblock.event.listener.LuckyEventsReloadListener;
 import io.github.sycamore0.myluckyblock.lucky.LuckyEventDataManager;
 import io.github.sycamore0.myluckyblock.utils.helper.EnchantmentsHelper;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.PackType;
@@ -32,7 +33,7 @@ public class ModEventHandlers {
         PlayerBlockBreakEvents.AFTER.register(ModEventHandlers::onBreakBlock);
 
         LuckyEventsReloadListener reloadListener = new LuckyEventsReloadListener();
-        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(reloadListener);
+        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(Constants.DATA_LOADER_ID, reloadListener);
         LuckyBlockTrigger.manager = new LuckyEventDataManager(reloadListener);
     }
 }

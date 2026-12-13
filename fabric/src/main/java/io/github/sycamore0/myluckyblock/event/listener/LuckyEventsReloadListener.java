@@ -5,23 +5,18 @@ import io.github.sycamore0.myluckyblock.lucky.EventType;
 import io.github.sycamore0.myluckyblock.lucky.reader.DisabledDataReader;
 import io.github.sycamore0.myluckyblock.lucky.reader.EventPack;
 import io.github.sycamore0.myluckyblock.lucky.reader.EventDefinition;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.*;
 
-public class LuckyEventsReloadListener implements SimpleSynchronousResourceReloadListener, ILuckyEventsReloadListener {
+public class LuckyEventsReloadListener implements ResourceManagerReloadListener, ILuckyEventsReloadListener {
     private volatile Map<String, List<EventPack>> packsByGroup = Collections.emptyMap();
     private volatile Runnable onReload = () -> {};
-
-    @Override
-    public Identifier getFabricId() {
-        return Constants.DATA_LOADER_ID;
-    }
 
     @Override
     public void setOnReload(Runnable callback) {

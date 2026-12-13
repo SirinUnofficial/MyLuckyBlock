@@ -20,9 +20,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import org.jetbrains.annotations.Nullable;
@@ -77,7 +79,7 @@ public class LuckyBlockJeiPlugin implements IModPlugin {
                 for (LuckyBlockModifierRecipe.Modifier modifier : recipe.modifiers()) {
                     List<Ingredient> ingredients = List.of(luckyBlock, modifier.ingredient());
                     ItemStack result = LuckyBlockModifierRecipe.applyLuck(luckyStack, modifier.luckDelta());
-                    ShapelessRecipe example = new ShapelessRecipe("", CraftingBookCategory.MISC, result, ingredients);
+                    ShapelessRecipe example = new ShapelessRecipe(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), ItemStackTemplate.fromNonEmptyStack(result), ingredients);
                     Identifier id = holder.id().identifier().withSuffix("/jei/" + exampleIndex++);
                     examples.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, id), example));
                 }

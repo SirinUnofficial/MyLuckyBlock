@@ -15,7 +15,7 @@ public final class FabricAddonHandshake {
     }
 
     public static void onInitialize() {
-        PayloadTypeRegistry.playS2C().register(AddonManifestPayload.TYPE, AddonManifestPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AddonManifestPayload.TYPE, AddonManifestPayload.STREAM_CODEC);
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
                 ServerPlayNetworking.send(handler.getPlayer(), new AddonManifestPayload(serverManifest())));

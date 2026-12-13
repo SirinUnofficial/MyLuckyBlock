@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.sycamore0.myluckyblock.block.LuckyBlock;
 import io.github.sycamore0.myluckyblock.block.LuckyBlockData;
 import io.github.sycamore0.myluckyblock.component.ModDataComponentsCommon;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -62,7 +61,7 @@ public record LuckyBlockModifierRecipe(List<Modifier> modifiers) implements Craf
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull CraftingInput input, @NotNull HolderLookup.Provider registries) {
+    public @NotNull ItemStack assemble(@NotNull CraftingInput input) {
         Inputs inputs = findInputs(input);
         return inputs == null ? ItemStack.EMPTY : applyLuck(inputs.luckyStack(), inputs.luckDelta());
     }
@@ -97,6 +96,16 @@ public record LuckyBlockModifierRecipe(List<Modifier> modifiers) implements Craf
     }
 
     @Override
+    public boolean showNotification() {
+        return true;
+    }
+
+    @Override
+    public @NotNull String group() {
+        return "";
+    }
+
+    @Override
     public boolean isSpecial() {
         return true;
     }
@@ -118,26 +127,12 @@ public record LuckyBlockModifierRecipe(List<Modifier> modifiers) implements Craf
                 );
     }
 
-    public static class Serializer implements RecipeSerializer<LuckyBlockModifierRecipe> {
-        public static final MapCodec<LuckyBlockModifierRecipe> CODEC = Codec.mapEither(
-                Modifier.CODEC.codec().listOf(1, Integer.MAX_VALUE).fieldOf("modifiers"), Modifier.CODEC
-        ).xmap(
-                encoded -> encoded.map(LuckyBlockModifierRecipe::new, modifier -> new LuckyBlockModifierRecipe(List.of(modifier))),
-                recipe -> Either.left(recipe.modifiers())
-        );
+    static final MapCodec<LuckyBlockModifierRecipe> CODEC = Codec.mapEither(
+            Modifier.CODEC.codec().listOf(1, Integer.MAX_VALUE).fieldOf("modifiers"), Modifier.CODEC
+    ).xmap(
+            encoded -> encoded.map(LuckyBlockModifierRecipe::new, modifier -> new LuckyBlockModifierRecipe(List.of(modifier))),
+            recipe -> Either.left(recipe.modifiers())
+    );
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, LuckyBlockModifierRecipe> STREAM_CODEC =
-                Modifier.STREAM_CODEC.apply(ByteBufCodecs.list())
-                        .map(LuckyBlockModifierRecipe::new, LuckyBlockModifierRecipe::modifiers);
-
-        @Override
-        public @NotNull MapCodec<LuckyBlockModifierRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public @NotNull StreamCodec<RegistryFriendlyByteBuf, LuckyBlockModifierRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-    }
+    static final StreamCodec<RegistryFriendlyByteBuf, LuckyBlockModifierRecipe> STREAM_CODEC = Modifier.STREAM_CODEC.apply(ByteBufCodecs.list()).map(LuckyBlockModifierRecipe::new, LuckyBlockModifierRecipe::modifiers);
 }

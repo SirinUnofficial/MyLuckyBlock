@@ -4,7 +4,7 @@ import io.github.sycamore0.myluckyblock.lucky.addon.AddonClientState;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,8 +27,8 @@ public abstract class MultiPlayerGameModeMixin {
         }
     }
 
-    @Inject(method = "handleInventoryMouseClick", at = @At("HEAD"), cancellable = true)
-    private void myluckyblock$preventInventoryClick(int containerId, int slotNum, int buttonNum, ClickType clickType, Player player, CallbackInfo ci) {
+    @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
+    private void myluckyblock$preventInventoryClick(int containerId, int slotNum, int buttonNum, ContainerInput containerInput, Player player, CallbackInfo ci) {
         AbstractContainerMenu menu = player.containerMenu;
         if (AddonClientState.isDisabled(menu.getCarried())) {
             ci.cancel();

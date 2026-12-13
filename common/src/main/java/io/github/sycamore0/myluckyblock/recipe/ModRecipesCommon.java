@@ -15,7 +15,7 @@ public final class ModRecipesCommon {
                 }
             };
 
-    public static final RecipeSerializer<LuckyBlockModifierRecipe> LUCKY_BLOCK_MODIFIER_SERIALIZER = new LuckyBlockModifierRecipe.Serializer();
+    public static final RecipeSerializer<LuckyBlockModifierRecipe> LUCKY_BLOCK_MODIFIER_SERIALIZER = new RecipeSerializer<>(LuckyBlockModifierRecipe.CODEC, LuckyBlockModifierRecipe.STREAM_CODEC);
 
     private ModRecipesCommon() {}
 }
