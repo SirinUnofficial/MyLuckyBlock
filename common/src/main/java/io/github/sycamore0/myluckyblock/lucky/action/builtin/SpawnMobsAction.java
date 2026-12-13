@@ -119,7 +119,7 @@ public final class SpawnMobsAction implements LuckyAction {
             applyCommon(node.getNbt(), node.getName(), node.isNameVisible(), node.isBaby(), false, rider, serverLevel, pos);
             rider.setPos(vehicle.position());
 
-            if (!rider.startRiding(vehicle, true)) {
+            if (!rider.startRiding(vehicle, true, true)) {
                 Constants.LOG.warn("spawn_mobs: {} cannot ride {}", node.getId(), vehicle.getType());
                 rider.discard();
                 continue;

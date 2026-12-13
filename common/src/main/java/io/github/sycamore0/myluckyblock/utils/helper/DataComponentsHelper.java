@@ -20,10 +20,11 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -103,7 +104,7 @@ public class DataComponentsHelper {
         ItemStack itemStack = new ItemStack(item);
         applyItemComponents(itemStack, withBlockEntityId(dataComponentsElement, blockId), serverLevel.registryAccess());
 
-        CustomData blockEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
+        TypedEntityData<BlockEntityType<?>> blockEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (blockEntityData != null) {
             blockEntityData.loadInto(blockEntity, serverLevel.registryAccess());
         }
@@ -125,9 +126,9 @@ public class DataComponentsHelper {
         if (dataComponentsElement != null && !dataComponentsElement.isEmpty() && item != Items.AIR) {
             ItemStack itemStack = new ItemStack(item);
             applyItemComponents(itemStack, withBlockEntityId(dataComponentsElement, blockId), registryAccess);
-            CustomData data = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
-            if (data != null && !data.isEmpty()) {
-                result = data.copyTag();
+            TypedEntityData<BlockEntityType<?>> data = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
+            if (data != null) {
+                result = data.copyTagWithoutId();
             }
         }
 

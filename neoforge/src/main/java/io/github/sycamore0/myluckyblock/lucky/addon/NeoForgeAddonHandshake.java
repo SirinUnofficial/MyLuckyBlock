@@ -22,7 +22,7 @@ public final class NeoForgeAddonHandshake {
     public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToClient(AddonManifestPayload.TYPE, AddonManifestPayload.STREAM_CODEC, (payload, context) -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
+            if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 context.enqueueWork(() -> AddonClientHooks.handle(payload.manifest()));
             }
         });

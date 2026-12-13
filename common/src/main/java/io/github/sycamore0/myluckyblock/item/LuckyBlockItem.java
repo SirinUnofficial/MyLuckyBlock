@@ -6,7 +6,7 @@ import io.github.sycamore0.myluckyblock.block.LuckyBlockEntity;
 import io.github.sycamore0.myluckyblock.config.ConfigManager;
 import io.github.sycamore0.myluckyblock.lucky.addon.AddonClientState;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -29,7 +29,7 @@ public class LuckyBlockItem extends BlockItem {
     @Override
     public @NotNull InteractionResult place(@NotNull BlockPlaceContext context) {
         Level level = context.getLevel();
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return AddonClientState.isDisabled(getBlock()) ? InteractionResult.FAIL : super.place(context);
         }
         LuckyBlockData data = LuckyBlockData.fromItemStack(context.getItemInHand());
@@ -62,7 +62,7 @@ public class LuckyBlockItem extends BlockItem {
             tooltip.accept(Component.translatable("tooltip.myluckyblock.lucky_value", Component.literal(Integer.toString(luckyValue)).withStyle(valueColor)).withStyle(ChatFormatting.GRAY));
         }
 
-        if ((showProbabilities || hasLimitedOutcomes) && Screen.hasShiftDown()) {
+        if ((showProbabilities || hasLimitedOutcomes) && Minecraft.getInstance().hasShiftDown()) {
             if (showProbabilities) {
                 LuckyBlockData.EventProbabilities p = LuckyBlockData.probabilitiesFor(data.luckyValue());
                 tooltip.accept(Component.translatable("tooltip.myluckyblock.prob.common", Component.literal(p.common() + "%").withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));

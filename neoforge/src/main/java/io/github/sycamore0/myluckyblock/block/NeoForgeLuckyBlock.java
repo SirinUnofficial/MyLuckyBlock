@@ -24,20 +24,24 @@ public class NeoForgeLuckyBlock extends LuckyBlock {
     }
 
     @Override
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, ItemStack tool, boolean willHarvest, FluidState fluid) {
+        return onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+    }
+
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
         if (!(level instanceof ServerLevel serverLevel)) {
-            return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+            return level.setBlock(pos, fluid.createLegacyBlock(), 11);
         }
         if (!level.getBlockState(pos).is(this)) {
             return false;
         }
         if (willHarvest) {
-            return super.onDestroyedByPlayer(state, level, pos, player, true, fluid);
+            return level.removeBlock(pos, false);
         }
 
         LuckyBlockData data = LuckyBlockTrigger.getBlockData(level.getBlockEntity(pos));
         boolean silkTouch = player.isCreative() && EnchantmentsHelper.checkSilkTouch(player);
-        boolean removed = super.onDestroyedByPlayer(state, level, pos, player, false, fluid);
+        boolean removed = level.removeBlock(pos, false);
         if (removed) {
             LuckyBlockTrigger.trigger(serverLevel, player, pos, this, data, silkTouch);
         }

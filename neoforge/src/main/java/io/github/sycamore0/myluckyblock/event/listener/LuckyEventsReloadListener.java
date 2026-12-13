@@ -31,7 +31,8 @@ public class LuckyEventsReloadListener implements PreparableReloadListener, ILuc
     }
 
     @Override
-    public @NotNull CompletableFuture<Void> reload(PreparationBarrier preparationBarrier, @NotNull ResourceManager resourceManager, @NotNull Executor bgExecutor, @NotNull Executor gameExecutor) {
+    public @NotNull CompletableFuture<Void> reload(@NotNull SharedState sharedState, @NotNull Executor bgExecutor, PreparationBarrier preparationBarrier, @NotNull Executor gameExecutor) {
+        ResourceManager resourceManager = sharedState.resourceManager();
         return CompletableFuture.supplyAsync(() -> {
             Set<String> disabled = loadDisabled(resourceManager);
             return loadEvents(resourceManager, disabled);
