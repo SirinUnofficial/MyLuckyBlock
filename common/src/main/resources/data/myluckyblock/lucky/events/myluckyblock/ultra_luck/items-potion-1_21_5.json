@@ -113,7 +113,11 @@
                                         }
                                     ]
                                 },
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.splash_potion_of_curse\", \"italic\": false, \"fallback\": \"name.myluckyblock.splash_potion_of_curse\"}"
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.splash_potion_of_curse",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.splash_potion_of_curse"
+                                }
                             }
                         }
                     ]
@@ -224,7 +228,11 @@
                                         }
                                     ]
                                 },
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.potion_of_curse\", \"italic\": false, \"fallback\": \"name.myluckyblock.potion_of_curse\"}"
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.potion_of_curse",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.potion_of_curse"
+                                }
                             }
                         }
                     ]
@@ -335,7 +343,11 @@
                                         }
                                     ]
                                 },
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.lingering_potion_of_curse\", \"italic\": false, \"fallback\": \"name.myluckyblock.lingering_potion_of_curse\"}"
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.lingering_potion_of_curse",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.lingering_potion_of_curse"
+                                }
                             }
                         }
                     ]
@@ -441,7 +453,11 @@
                                         }
                                     ]
                                 },
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.splash_potion_of_bless\", \"italic\": false, \"fallback\": \"name.myluckyblock.splash_potion_of_bless\"}"
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.splash_potion_of_bless",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.splash_potion_of_bless"
+                                }
                             }
                         }
                     ]
@@ -547,7 +563,11 @@
                                         }
                                     ]
                                 },
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.potion_of_bless\", \"italic\": false, \"fallback\": \"name.myluckyblock.potion_of_bless\"}"
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.potion_of_bless",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.potion_of_bless"
+                                }
                             }
                         }
                     ]
@@ -653,7 +673,11 @@
                                         }
                                     ]
                                 },
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.lingering_potion_of_bless\", \"italic\": false, \"fallback\": \"name.myluckyblock.lingering_potion_of_bless\"}"
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.lingering_potion_of_bless",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.lingering_potion_of_bless"
+                                }
                             }
                         }
                     ]
@@ -853,7 +877,11 @@
                                         }
                                     ]
                                 },
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.furious_cocktail\", \"italic\": false, \"fallback\": \"name.myluckyblock.furious_cocktail\"}",
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.furious_cocktail",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.furious_cocktail"
+                                },
                                 "minecraft:rarity": "epic"
                             }
                         }

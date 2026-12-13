@@ -22,7 +22,11 @@
                             "use_random": false,
                             "num": 1,
                             "data_components": {
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.hero_sword\", \"italic\": false, \"fallback\": \"name.myluckyblock.hero_sword\"}",
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.hero_sword",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.hero_sword"
+                                },
                                 "minecraft:rarity": "epic",
                                 "minecraft:enchantments": {
                                     "bane_of_arthropods": 5,
@@ -68,7 +72,10 @@
                             "use_random": false,
                             "num": 1,
                             "data_components": {
-                                "minecraft:item_name": "{\"translate\": \"name.myluckyblock.knockback_stick\", \"fallback\": \"name.myluckyblock.knockback_stick\"}",
+                                "minecraft:item_name": {
+                                    "translate": "name.myluckyblock.knockback_stick",
+                                    "fallback": "name.myluckyblock.knockback_stick"
+                                },
                                 "minecraft:rarity": "epic",
                                 "minecraft:enchantments": {
                                     "knockback": 10
@@ -92,7 +99,10 @@
                             "use_random": false,
                             "num": 1,
                             "data_components": {
-                                "minecraft:item_name": "{\"translate\": \"name.myluckyblock.super_axe\", \"fallback\": \"name.myluckyblock.super_axe\"}",
+                                "minecraft:item_name": {
+                                    "translate": "name.myluckyblock.super_axe",
+                                    "fallback": "name.myluckyblock.super_axe"
+                                },
                                 "minecraft:rarity": "uncommon",
                                 "minecraft:enchantments": {
                                     "sharpness": 255
@@ -133,7 +143,11 @@
                             "use_random": false,
                             "num": 1,
                             "data_components": {
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.hero_bow\", \"italic\": false, \"fallback\": \"name.myluckyblock.hero_bow\"}",
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.hero_bow",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.hero_bow"
+                                },
                                 "minecraft:rarity": "epic",
                                 "minecraft:enchantments": {
                                     "flame": 1,
@@ -181,7 +195,11 @@
                                     "pattern": "raiser",
                                     "material": "redstone"
                                 },
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.thorns_chestplate\", \"italic\": false, \"fallback\": \"name.myluckyblock.thorns_chestplate\"}",
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.thorns_chestplate",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.thorns_chestplate"
+                                },
                                 "minecraft:enchantments": {
                                     "thorns": 10
                                 }
@@ -204,7 +222,11 @@
                             "use_random": false,
                             "num": 1,
                             "data_components": {
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.hero_crossbow\", \"italic\": false, \"fallback\": \"name.myluckyblock.hero_crossbow\"}",
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.hero_crossbow",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.hero_crossbow"
+                                },
                                 "minecraft:rarity": "epic",
                                 "minecraft:enchantments": {
                                     "mending": 1,
@@ -232,7 +254,11 @@
                             "use_random": false,
                             "num": 1,
                             "data_components": {
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.odd_crossbow\", \"italic\": false, \"fallback\": \"name.myluckyblock.odd_crossbow\"}",
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.odd_crossbow",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.odd_crossbow"
+                                },
                                 "minecraft:rarity": "uncommon",
                                 "minecraft:enchantments": {
                                     "multishot": 255
@@ -257,9 +283,17 @@
                             "use_random": false,
                             "num": 1,
                             "data_components": {
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.quick_firing_crossbow\", \"italic\": false, \"fallback\": \"name.myluckyblock.quick_firing_crossbow\"}",
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.quick_firing_crossbow",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.quick_firing_crossbow"
+                                },
                                 "minecraft:lore": [
-                                    "{\"translate\": \"desc.myluckyblock.quick_firing_crossbow\", \"italic\": false, \"fallback\": \"desc.myluckyblock.quick_firing_crossbow\"}"
+                                    {
+                                        "translate": "desc.myluckyblock.quick_firing_crossbow",
+                                        "italic": false,
+                                        "fallback": "desc.myluckyblock.quick_firing_crossbow"
+                                    }
                                 ],
                                 "minecraft:rarity": "rare",
                                 "minecraft:enchantment_glint_override": true,
@@ -285,7 +319,11 @@
                             "use_random": false,
                             "num": 1,
                             "data_components": {
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.hero_mace\", \"italic\": false, \"fallback\": \"name.myluckyblock.hero_mace\"}",
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.hero_mace",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.hero_mace"
+                                },
                                 "minecraft:rarity": "epic",
                                 "minecraft:enchantments": {
                                     "mending": 1,
@@ -313,7 +351,11 @@
                             "use_random": false,
                             "num": 1,
                             "data_components": {
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.wind_burst\", \"italic\": false, \"fallback\": \"name.myluckyblock.wind_burst\"}",
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.wind_burst",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.wind_burst"
+                                },
                                 "minecraft:rarity": "rare",
                                 "minecraft:enchantments": {
                                     "wind_burst": 255
@@ -379,7 +421,11 @@
                                     "density": 5,
                                     "wind_burst": 3
                                 },
-                                "minecraft:custom_name": "{\"translate\": \"name.myluckyblock.omnipotent_enchantment_book\", \"italic\": false, \"fallback\": \"name.myluckyblock.omnipotent_enchantment_book\"}"
+                                "minecraft:custom_name": {
+                                    "translate": "name.myluckyblock.omnipotent_enchantment_book",
+                                    "italic": false,
+                                    "fallback": "name.myluckyblock.omnipotent_enchantment_book"
+                                }
                             }
                         }
                     ]
